@@ -1,112 +1,132 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/connect/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/dominoes/canonical-data.json
 # File last updated on 2023-07-19
 
 import unittest
 
 from main import (
-    ConnectGame,
+    can_chain,
 )
 
 
-class ConnectTest(unittest.TestCase):
-    def test_an_empty_board_has_no_winner(self):
-        game = ConnectGame(
-            """. . . . .
-                . . . . .
-                 . . . . .
-                  . . . . .
-                   . . . . ."""
+class DominoesTest(unittest.TestCase):
+    def test_empty_input_empty_output(self):
+        input_dominoes = []
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_singleton_input_singleton_output(self):
+        input_dominoes = [(1, 1)]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_singleton_that_can_t_be_chained(self):
+        input_dominoes = [(1, 2)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    def test_three_elements(self):
+        input_dominoes = [(1, 2), (3, 1), (2, 3)]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_can_reverse_dominoes(self):
+        input_dominoes = [(1, 2), (1, 3), (2, 3)]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_can_t_be_chained(self):
+        input_dominoes = [(1, 2), (4, 1), (2, 3)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    def test_disconnected_simple(self):
+        input_dominoes = [(1, 1), (2, 2)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    def test_disconnected_double_loop(self):
+        input_dominoes = [(1, 2), (2, 1), (3, 4), (4, 3)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    def test_disconnected_single_isolated(self):
+        input_dominoes = [(1, 2), (2, 3), (3, 1), (4, 4)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    def test_need_backtrack(self):
+        input_dominoes = [(1, 2), (2, 3), (3, 1), (2, 4), (2, 4)]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_separate_loops(self):
+        input_dominoes = [(1, 2), (2, 3), (3, 1), (1, 1), (2, 2), (3, 3)]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_nine_elements(self):
+        input_dominoes = [
+            (1, 2),
+            (5, 3),
+            (3, 1),
+            (1, 2),
+            (2, 4),
+            (1, 6),
+            (2, 3),
+            (3, 4),
+            (5, 6),
+        ]
+        output_chain = can_chain(input_dominoes)
+        self.assert_correct_chain(input_dominoes, output_chain)
+
+    def test_separate_three_domino_loops(self):
+        input_dominoes = [(1, 2), (2, 3), (3, 1), (4, 5), (5, 6), (6, 4)]
+        output_chain = can_chain(input_dominoes)
+        self.refute_correct_chain(input_dominoes, output_chain)
+
+    # Utility methods
+
+    def normalize_dominoes(self, dominoes):
+        return list(sorted(tuple(sorted(domino)) for domino in dominoes))
+
+    def assert_same_dominoes(self, input_dominoes, output_chain):
+        msg = (
+            "Dominoes used in the output must be the same "
+            "as the ones given in the input"
         )
-        winner = game.get_winner()
-        self.assertEqual(winner, "")
+        input_normal = self.normalize_dominoes(input_dominoes)
+        output_normal = self.normalize_dominoes(output_chain)
+        self.assertEqual(input_normal, output_normal, msg)
 
-    def test_x_can_win_on_a_1x1_board(self):
-        game = ConnectGame("""X""")
-        winner = game.get_winner()
-        self.assertEqual(winner, "X")
+    def assert_consecutive_dominoes_match(self, output_chain):
+        for i in range(len(output_chain) - 1):
+            msg = (
+                "In chain {}, right end of domino {} ({}) "
+                "and left end of domino {} ({}) must match"
+            )
+            msg = msg.format(
+                output_chain, i, output_chain[i], i + 1, output_chain[i + 1]
+            )
+            self.assertEqual(output_chain[i][1], output_chain[i + 1][0], msg)
 
-    def test_o_can_win_on_a_1x1_board(self):
-        game = ConnectGame("""O""")
-        winner = game.get_winner()
-        self.assertEqual(winner, "O")
-
-    def test_only_edges_does_not_make_a_winner(self):
-        game = ConnectGame(
-            """O O O X
-                X . . X
-                 X . . X
-                  X O O O"""
+    def assert_dominoes_at_ends_match(self, output_chain):
+        msg = (
+            "In chain {}, left end of first domino ({}) and "
+            "right end of last domino ({}) must match"
         )
-        winner = game.get_winner()
-        self.assertEqual(winner, "")
+        msg = msg.format(output_chain, output_chain[0], output_chain[-1])
+        self.assertEqual(output_chain[0][0], output_chain[-1][1], msg)
 
-    def test_illegal_diagonal_does_not_make_a_winner(self):
-        game = ConnectGame(
-            """X O . .
-                O X X X
-                 O X O .
-                  . O X .
-                   X X O O"""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "")
+    def assert_correct_chain(self, input_dominoes, output_chain):
+        msg = "There should be a chain for {}".format(input_dominoes)
+        self.assertIsNotNone(output_chain, msg)
+        self.assert_same_dominoes(input_dominoes, output_chain)
+        if not any(output_chain):
+            return
+        self.assert_consecutive_dominoes_match(output_chain)
+        self.assert_dominoes_at_ends_match(output_chain)
 
-    def test_nobody_wins_crossing_adjacent_angles(self):
-        game = ConnectGame(
-            """X . . .
-                . X O .
-                 O . X O
-                  . O . X
-                   . . O ."""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "")
-
-    def test_x_wins_crossing_from_left_to_right(self):
-        game = ConnectGame(
-            """. O . .
-                O X X X
-                 O X O .
-                  X X O X
-                   . O X ."""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "X")
-
-    def test_o_wins_crossing_from_top_to_bottom(self):
-        game = ConnectGame(
-            """. O . .
-                O X X X
-                 O O O .
-                  X X O X
-                   . O X ."""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "O")
-
-    def test_x_wins_using_a_convoluted_path(self):
-        game = ConnectGame(
-            """. X X . .
-                X . X . X
-                 . X . X .
-                  . X X . .
-                   O O O O O"""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "X")
-
-    def test_x_wins_using_a_spiral_path(self):
-        game = ConnectGame(
-            """O X X X X X X X X
-                O X O O O O O O O
-                 O X O X X X X X O
-                  O X O X O O O X O
-                   O X O X X X O X O
-                    O X O O O X O X O
-                     O X X X X X O X O
-                      O O O O O O O X O
-                       X X X X X X X X O"""
-        )
-        winner = game.get_winner()
-        self.assertEqual(winner, "X")
+    def refute_correct_chain(self, input_dominoes, output_chain):
+        msg = "There should be no valid chain for {}".format(input_dominoes)
+        self.assertIsNone(output_chain, msg)
