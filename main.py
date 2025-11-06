@@ -1,29 +1,36 @@
-class SgfTree:
-    def __init__(self, properties: dict | None = None, children: list["SgfTree"] | None = None):
-        self.properties = properties or {}
-        self.children = children or []
-
-    def __eq__(self, other):
-        if not isinstance(other, SgfTree):
-            return False
-        for key, value in self.properties.items():
-            if key not in other.properties:
-                return False
-            if other.properties[key] != value:
-                return False
-        for key in other.properties.keys():
-            if key not in self.properties:
-                return False
-        if len(self.children) != len(other.children):
-            return False
-        for child, other_child in zip(self.children, other.children):
-            if child != other_child:
-                return False
-        return True
-
-    def __ne__(self, other):
-        return not self == other
-
-
-def parse(input_string: str) -> SgfTree:
+class EmptyListException(Exception):
     pass
+
+
+class Node:
+    def __init__(self, value: int):
+        pass
+
+    def value(self) -> int:
+        pass
+
+    def next(self) -> "Node | None":
+        pass
+
+
+class LinkedList:
+    def __init__(self, values: list | None = None):
+        pass
+
+    def __iter__(self):
+        pass
+
+    def __len__(self) -> int:
+        pass
+
+    def head(self) -> Node:
+        pass
+
+    def push(self, value: int) -> None:
+        pass
+
+    def pop(self) -> int:
+        pass
+
+    def reversed(self) -> "LinkedList":
+        pass
