@@ -1,10 +1,9 @@
-class Robot:
-    def __init__(self):
+class Scale:
+    def __init__(self, tonic: str):
         pass
 
-    @property
-    def name(self) -> str:
+    def chromatic(self) -> list[str]:
         pass
 
-    def reset(self) -> None:
+    def interval(self, intervals: str) -> list[str]:
         pass
