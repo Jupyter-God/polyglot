@@ -1,114 +1,83 @@
+# These tests are auto-generated with test data from:
+# https://github.com/exercism/problem-specifications/tree/main/exercises/transpose/canonical-data.json
+# File last updated on 2024-08-26
+
 import unittest
 
-from main import LinkedList, EmptyListException
+from main import (
+    transpose,
+)
 
 
-# No canonical data available for this exercise
+class TransposeTest(unittest.TestCase):
+    def test_empty_string(self):
+        text = ""
+        expected = ""
 
-class SimpleLinkedListTest(unittest.TestCase):
-    def test_empty_list_has_len_zero(self):
-        sut = LinkedList()
-        self.assertEqual(len(sut), 0)
+        self.assertEqual(transpose(text), expected)
 
-    def test_singleton_list_has_len_one(self):
-        sut = LinkedList([1])
-        self.assertEqual(len(sut), 1)
+    def test_two_characters_in_a_row(self):
+        text = "A1"
+        expected = "A\n1"
 
-    def test_non_empty_list_has_correct_len(self):
-        sut = LinkedList([1, 2, 3])
-        self.assertEqual(len(sut), 3)
+        self.assertEqual(transpose(text), expected)
 
-    def test_error_on_empty_list_head(self):
-        sut = LinkedList()
-        with self.assertRaises(EmptyListException) as err:
-            sut.head()
-        self.assertEqual(type(err.exception), EmptyListException)
-        self.assertEqual(err.exception.args[0], "The list is empty.")
+    def test_two_characters_in_a_column(self):
+        text = "A\n1"
+        expected = "A1"
 
-    def test_singleton_list_has_head(self):
-        sut = LinkedList([1])
-        self.assertEqual(sut.head().value(), 1)
+        self.assertEqual(transpose(text), expected)
 
-    def test_non_empty_list_has_correct_head(self):
-        sut = LinkedList([1, 2])
-        self.assertEqual(sut.head().value(), 2)
+    def test_simple(self):
+        text = "ABC\n123"
+        expected = "A1\nB2\nC3"
 
-    def test_can_push_to_non_empty_list(self):
-        sut = LinkedList([1, 2, 3])
-        sut.push(4)
-        self.assertEqual(len(sut), 4)
+        self.assertEqual(transpose(text), expected)
 
-    def test_pushing_to_empty_list_changes_head(self):
-        sut = LinkedList()
-        sut.push(5)
-        self.assertEqual(len(sut), 1)
-        self.assertEqual(sut.head().value(), 5)
+    def test_single_line(self):
+        text = "Single line."
+        expected = "S\ni\nn\ng\nl\ne\n \nl\ni\nn\ne\n."
 
-    def test_can_pop_from_non_empty_list(self):
-        sut = LinkedList([3, 4, 5])
-        self.assertEqual(sut.pop(), 5)
-        self.assertEqual(len(sut), 2)
-        self.assertEqual(sut.head().value(), 4)
+        self.assertEqual(transpose(text), expected)
 
-    def test_pop_from_singleton_list_removes_head(self):
-        sut = LinkedList([1])
-        self.assertEqual(sut.pop(), 1)
-        with self.assertRaises(EmptyListException) as err:
-            sut.head()
-        self.assertEqual(type(err.exception), EmptyListException)
-        self.assertEqual(err.exception.args[0], "The list is empty.")
+    def test_first_line_longer_than_second_line(self):
+        text = "The fourth line.\nThe fifth line."
+        expected = "TT\nhh\nee\n  \nff\noi\nuf\nrt\nth\nh \n l\nli\nin\nne\ne.\n."
 
-    def test_error_on_empty_list_pop(self):
-        sut = LinkedList()
-        with self.assertRaises(EmptyListException) as err:
-            sut.pop()
-        self.assertEqual(type(err.exception), EmptyListException)
-        self.assertEqual(err.exception.args[0], "The list is empty.")
+        self.assertEqual(transpose(text), expected)
 
-    def test_push_and_pop(self):
-        sut = LinkedList([1, 2])
-        sut.push(3)
-        self.assertEqual(len(sut), 3)
-        self.assertEqual(sut.pop(), 3)
-        self.assertEqual(sut.pop(), 2)
-        self.assertEqual(sut.pop(), 1)
-        self.assertEqual(len(sut), 0)
-        sut.push(4)
-        self.assertEqual(len(sut), 1)
-        self.assertEqual(sut.head().value(), 4)
+    def test_second_line_longer_than_first_line(self):
+        text = "The first line.\nThe second line."
+        expected = "TT\nhh\nee\n  \nfs\nie\nrc\nso\ntn\n d\nl \nil\nni\nen\n.e\n ."
 
-    def test_singleton_list_head_has_no_next(self):
-        sut = LinkedList([1])
-        self.assertIsNone(sut.head().next())
+        self.assertEqual(transpose(text), expected)
 
-    def test_non_empty_list_traverse(self):
-        sut = LinkedList(range(10))
-        current = sut.head()
-        for i in range(10):
-            self.assertEqual(current.value(), 9 - i)
-            current = current.next()
-        self.assertIsNone(current)
+    def test_mixed_line_length(self):
+        text = "The longest line.\nA long line.\nA longer line.\nA line."
+        expected = "TAAA\nh   \nelll\n ooi\nlnnn\nogge\nn e.\nglr\nei \nsnl\ntei\n .n\nl e\ni .\nn\ne\n."
 
-    def test_empty_linked_list_to_list_is_empty(self):
-        sut = LinkedList()
-        self.assertEqual(list(sut), [])
+        self.assertEqual(transpose(text), expected)
 
-    def test_singleton_linked_list_to_list_list_with_singular_element(self):
-        sut = LinkedList([1])
-        self.assertEqual(list(sut), [1])
+    def test_square(self):
+        text = "HEART\nEMBER\nABUSE\nRESIN\nTREND"
+        expected = "HEART\nEMBER\nABUSE\nRESIN\nTREND"
 
-    def test_non_empty_linked_list_to_list_is_list_with_all_elements(self):
-        sut = LinkedList([1, 2, 3])
-        self.assertEqual(list(sut), [3, 2, 1])
+        self.assertEqual(transpose(text), expected)
 
-    def test_reversed_empty_list_is_empty_list(self):
-        sut = LinkedList([])
-        self.assertEqual(list(sut.reversed()), [])
+    def test_rectangle(self):
+        text = "FRACTURE\nOUTLINED\nBLOOMING\nSEPTETTE"
+        expected = "FOBS\nRULE\nATOP\nCLOT\nTIME\nUNIT\nRENT\nEDGE"
 
-    def test_reversed_singleton_list_is_same_list(self):
-        sut = LinkedList([1])
-        self.assertEqual(list(sut.reversed()), [1])
+        self.assertEqual(transpose(text), expected)
 
-    def test_reverse_non_empty_list(self):
-        sut = LinkedList([1, 2, 3])
-        self.assertEqual(list(sut.reversed()), [1, 2, 3])
+    def test_triangle(self):
+        text = "T\nEE\nAAA\nSSSS\nEEEEE\nRRRRRR"
+        expected = "TEASER\n EASER\n  ASER\n   SER\n    ER\n     R"
+
+        self.assertEqual(transpose(text), expected)
+
+    def test_jagged_triangle(self):
+        text = "11\n2\n3333\n444\n555555\n66666"
+        expected = "123456\n1 3456\n  3456\n  3 56\n    56\n    5"
+
+        self.assertEqual(transpose(text), expected)
