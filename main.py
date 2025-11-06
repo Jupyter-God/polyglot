@@ -1,2 +1,2 @@
-def total(basket: list[int]) -> int: # in cents
+def recite(start: int, take: int = 1) -> list[str]:
     pass

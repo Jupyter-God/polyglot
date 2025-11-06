@@ -1,373 +1,99 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/beer-song/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/book-store/canonical-data.json
 # File last updated on 2023-07-20
 
 import unittest
 
 from main import (
-    recite,
+    total,
 )
 
 
-class BeerSongTest(unittest.TestCase):
-    def test_first_generic_verse(self):
-        expected = [
-            "99 bottles of beer on the wall, 99 bottles of beer.",
-            "Take one down and pass it around, 98 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=99), expected)
+class BookStoreTest(unittest.TestCase):
+    def test_only_a_single_book(self):
+        basket = [1]
+        self.assertEqual(total(basket), 800)
 
-    def test_last_generic_verse(self):
-        expected = [
-            "3 bottles of beer on the wall, 3 bottles of beer.",
-            "Take one down and pass it around, 2 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=3), expected)
+    def test_two_of_the_same_book(self):
+        basket = [2, 2]
+        self.assertEqual(total(basket), 1600)
 
-    def test_verse_with_2_bottles(self):
-        expected = [
-            "2 bottles of beer on the wall, 2 bottles of beer.",
-            "Take one down and pass it around, 1 bottle of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=2), expected)
+    def test_empty_basket(self):
+        basket = []
+        self.assertEqual(total(basket), 0)
 
-    def test_verse_with_1_bottle(self):
-        expected = [
-            "1 bottle of beer on the wall, 1 bottle of beer.",
-            "Take it down and pass it around, no more bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=1), expected)
+    def test_two_different_books(self):
+        basket = [1, 2]
+        self.assertEqual(total(basket), 1520)
 
-    def test_verse_with_0_bottles(self):
-        expected = [
-            "No more bottles of beer on the wall, no more bottles of beer.",
-            "Go to the store and buy some more, 99 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=0), expected)
+    def test_three_different_books(self):
+        basket = [1, 2, 3]
+        self.assertEqual(total(basket), 2160)
 
-    def test_first_two_verses(self):
-        expected = [
-            "99 bottles of beer on the wall, 99 bottles of beer.",
-            "Take one down and pass it around, 98 bottles of beer on the wall.",
-            "",
-            "98 bottles of beer on the wall, 98 bottles of beer.",
-            "Take one down and pass it around, 97 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=99, take=2), expected)
+    def test_four_different_books(self):
+        basket = [1, 2, 3, 4]
+        self.assertEqual(total(basket), 2560)
 
-    def test_last_three_verses(self):
-        expected = [
-            "2 bottles of beer on the wall, 2 bottles of beer.",
-            "Take one down and pass it around, 1 bottle of beer on the wall.",
-            "",
-            "1 bottle of beer on the wall, 1 bottle of beer.",
-            "Take it down and pass it around, no more bottles of beer on the wall.",
-            "",
-            "No more bottles of beer on the wall, no more bottles of beer.",
-            "Go to the store and buy some more, 99 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=2, take=3), expected)
+    def test_five_different_books(self):
+        basket = [1, 2, 3, 4, 5]
+        self.assertEqual(total(basket), 3000)
 
-    def test_all_verses(self):
-        expected = [
-            "99 bottles of beer on the wall, 99 bottles of beer.",
-            "Take one down and pass it around, 98 bottles of beer on the wall.",
-            "",
-            "98 bottles of beer on the wall, 98 bottles of beer.",
-            "Take one down and pass it around, 97 bottles of beer on the wall.",
-            "",
-            "97 bottles of beer on the wall, 97 bottles of beer.",
-            "Take one down and pass it around, 96 bottles of beer on the wall.",
-            "",
-            "96 bottles of beer on the wall, 96 bottles of beer.",
-            "Take one down and pass it around, 95 bottles of beer on the wall.",
-            "",
-            "95 bottles of beer on the wall, 95 bottles of beer.",
-            "Take one down and pass it around, 94 bottles of beer on the wall.",
-            "",
-            "94 bottles of beer on the wall, 94 bottles of beer.",
-            "Take one down and pass it around, 93 bottles of beer on the wall.",
-            "",
-            "93 bottles of beer on the wall, 93 bottles of beer.",
-            "Take one down and pass it around, 92 bottles of beer on the wall.",
-            "",
-            "92 bottles of beer on the wall, 92 bottles of beer.",
-            "Take one down and pass it around, 91 bottles of beer on the wall.",
-            "",
-            "91 bottles of beer on the wall, 91 bottles of beer.",
-            "Take one down and pass it around, 90 bottles of beer on the wall.",
-            "",
-            "90 bottles of beer on the wall, 90 bottles of beer.",
-            "Take one down and pass it around, 89 bottles of beer on the wall.",
-            "",
-            "89 bottles of beer on the wall, 89 bottles of beer.",
-            "Take one down and pass it around, 88 bottles of beer on the wall.",
-            "",
-            "88 bottles of beer on the wall, 88 bottles of beer.",
-            "Take one down and pass it around, 87 bottles of beer on the wall.",
-            "",
-            "87 bottles of beer on the wall, 87 bottles of beer.",
-            "Take one down and pass it around, 86 bottles of beer on the wall.",
-            "",
-            "86 bottles of beer on the wall, 86 bottles of beer.",
-            "Take one down and pass it around, 85 bottles of beer on the wall.",
-            "",
-            "85 bottles of beer on the wall, 85 bottles of beer.",
-            "Take one down and pass it around, 84 bottles of beer on the wall.",
-            "",
-            "84 bottles of beer on the wall, 84 bottles of beer.",
-            "Take one down and pass it around, 83 bottles of beer on the wall.",
-            "",
-            "83 bottles of beer on the wall, 83 bottles of beer.",
-            "Take one down and pass it around, 82 bottles of beer on the wall.",
-            "",
-            "82 bottles of beer on the wall, 82 bottles of beer.",
-            "Take one down and pass it around, 81 bottles of beer on the wall.",
-            "",
-            "81 bottles of beer on the wall, 81 bottles of beer.",
-            "Take one down and pass it around, 80 bottles of beer on the wall.",
-            "",
-            "80 bottles of beer on the wall, 80 bottles of beer.",
-            "Take one down and pass it around, 79 bottles of beer on the wall.",
-            "",
-            "79 bottles of beer on the wall, 79 bottles of beer.",
-            "Take one down and pass it around, 78 bottles of beer on the wall.",
-            "",
-            "78 bottles of beer on the wall, 78 bottles of beer.",
-            "Take one down and pass it around, 77 bottles of beer on the wall.",
-            "",
-            "77 bottles of beer on the wall, 77 bottles of beer.",
-            "Take one down and pass it around, 76 bottles of beer on the wall.",
-            "",
-            "76 bottles of beer on the wall, 76 bottles of beer.",
-            "Take one down and pass it around, 75 bottles of beer on the wall.",
-            "",
-            "75 bottles of beer on the wall, 75 bottles of beer.",
-            "Take one down and pass it around, 74 bottles of beer on the wall.",
-            "",
-            "74 bottles of beer on the wall, 74 bottles of beer.",
-            "Take one down and pass it around, 73 bottles of beer on the wall.",
-            "",
-            "73 bottles of beer on the wall, 73 bottles of beer.",
-            "Take one down and pass it around, 72 bottles of beer on the wall.",
-            "",
-            "72 bottles of beer on the wall, 72 bottles of beer.",
-            "Take one down and pass it around, 71 bottles of beer on the wall.",
-            "",
-            "71 bottles of beer on the wall, 71 bottles of beer.",
-            "Take one down and pass it around, 70 bottles of beer on the wall.",
-            "",
-            "70 bottles of beer on the wall, 70 bottles of beer.",
-            "Take one down and pass it around, 69 bottles of beer on the wall.",
-            "",
-            "69 bottles of beer on the wall, 69 bottles of beer.",
-            "Take one down and pass it around, 68 bottles of beer on the wall.",
-            "",
-            "68 bottles of beer on the wall, 68 bottles of beer.",
-            "Take one down and pass it around, 67 bottles of beer on the wall.",
-            "",
-            "67 bottles of beer on the wall, 67 bottles of beer.",
-            "Take one down and pass it around, 66 bottles of beer on the wall.",
-            "",
-            "66 bottles of beer on the wall, 66 bottles of beer.",
-            "Take one down and pass it around, 65 bottles of beer on the wall.",
-            "",
-            "65 bottles of beer on the wall, 65 bottles of beer.",
-            "Take one down and pass it around, 64 bottles of beer on the wall.",
-            "",
-            "64 bottles of beer on the wall, 64 bottles of beer.",
-            "Take one down and pass it around, 63 bottles of beer on the wall.",
-            "",
-            "63 bottles of beer on the wall, 63 bottles of beer.",
-            "Take one down and pass it around, 62 bottles of beer on the wall.",
-            "",
-            "62 bottles of beer on the wall, 62 bottles of beer.",
-            "Take one down and pass it around, 61 bottles of beer on the wall.",
-            "",
-            "61 bottles of beer on the wall, 61 bottles of beer.",
-            "Take one down and pass it around, 60 bottles of beer on the wall.",
-            "",
-            "60 bottles of beer on the wall, 60 bottles of beer.",
-            "Take one down and pass it around, 59 bottles of beer on the wall.",
-            "",
-            "59 bottles of beer on the wall, 59 bottles of beer.",
-            "Take one down and pass it around, 58 bottles of beer on the wall.",
-            "",
-            "58 bottles of beer on the wall, 58 bottles of beer.",
-            "Take one down and pass it around, 57 bottles of beer on the wall.",
-            "",
-            "57 bottles of beer on the wall, 57 bottles of beer.",
-            "Take one down and pass it around, 56 bottles of beer on the wall.",
-            "",
-            "56 bottles of beer on the wall, 56 bottles of beer.",
-            "Take one down and pass it around, 55 bottles of beer on the wall.",
-            "",
-            "55 bottles of beer on the wall, 55 bottles of beer.",
-            "Take one down and pass it around, 54 bottles of beer on the wall.",
-            "",
-            "54 bottles of beer on the wall, 54 bottles of beer.",
-            "Take one down and pass it around, 53 bottles of beer on the wall.",
-            "",
-            "53 bottles of beer on the wall, 53 bottles of beer.",
-            "Take one down and pass it around, 52 bottles of beer on the wall.",
-            "",
-            "52 bottles of beer on the wall, 52 bottles of beer.",
-            "Take one down and pass it around, 51 bottles of beer on the wall.",
-            "",
-            "51 bottles of beer on the wall, 51 bottles of beer.",
-            "Take one down and pass it around, 50 bottles of beer on the wall.",
-            "",
-            "50 bottles of beer on the wall, 50 bottles of beer.",
-            "Take one down and pass it around, 49 bottles of beer on the wall.",
-            "",
-            "49 bottles of beer on the wall, 49 bottles of beer.",
-            "Take one down and pass it around, 48 bottles of beer on the wall.",
-            "",
-            "48 bottles of beer on the wall, 48 bottles of beer.",
-            "Take one down and pass it around, 47 bottles of beer on the wall.",
-            "",
-            "47 bottles of beer on the wall, 47 bottles of beer.",
-            "Take one down and pass it around, 46 bottles of beer on the wall.",
-            "",
-            "46 bottles of beer on the wall, 46 bottles of beer.",
-            "Take one down and pass it around, 45 bottles of beer on the wall.",
-            "",
-            "45 bottles of beer on the wall, 45 bottles of beer.",
-            "Take one down and pass it around, 44 bottles of beer on the wall.",
-            "",
-            "44 bottles of beer on the wall, 44 bottles of beer.",
-            "Take one down and pass it around, 43 bottles of beer on the wall.",
-            "",
-            "43 bottles of beer on the wall, 43 bottles of beer.",
-            "Take one down and pass it around, 42 bottles of beer on the wall.",
-            "",
-            "42 bottles of beer on the wall, 42 bottles of beer.",
-            "Take one down and pass it around, 41 bottles of beer on the wall.",
-            "",
-            "41 bottles of beer on the wall, 41 bottles of beer.",
-            "Take one down and pass it around, 40 bottles of beer on the wall.",
-            "",
-            "40 bottles of beer on the wall, 40 bottles of beer.",
-            "Take one down and pass it around, 39 bottles of beer on the wall.",
-            "",
-            "39 bottles of beer on the wall, 39 bottles of beer.",
-            "Take one down and pass it around, 38 bottles of beer on the wall.",
-            "",
-            "38 bottles of beer on the wall, 38 bottles of beer.",
-            "Take one down and pass it around, 37 bottles of beer on the wall.",
-            "",
-            "37 bottles of beer on the wall, 37 bottles of beer.",
-            "Take one down and pass it around, 36 bottles of beer on the wall.",
-            "",
-            "36 bottles of beer on the wall, 36 bottles of beer.",
-            "Take one down and pass it around, 35 bottles of beer on the wall.",
-            "",
-            "35 bottles of beer on the wall, 35 bottles of beer.",
-            "Take one down and pass it around, 34 bottles of beer on the wall.",
-            "",
-            "34 bottles of beer on the wall, 34 bottles of beer.",
-            "Take one down and pass it around, 33 bottles of beer on the wall.",
-            "",
-            "33 bottles of beer on the wall, 33 bottles of beer.",
-            "Take one down and pass it around, 32 bottles of beer on the wall.",
-            "",
-            "32 bottles of beer on the wall, 32 bottles of beer.",
-            "Take one down and pass it around, 31 bottles of beer on the wall.",
-            "",
-            "31 bottles of beer on the wall, 31 bottles of beer.",
-            "Take one down and pass it around, 30 bottles of beer on the wall.",
-            "",
-            "30 bottles of beer on the wall, 30 bottles of beer.",
-            "Take one down and pass it around, 29 bottles of beer on the wall.",
-            "",
-            "29 bottles of beer on the wall, 29 bottles of beer.",
-            "Take one down and pass it around, 28 bottles of beer on the wall.",
-            "",
-            "28 bottles of beer on the wall, 28 bottles of beer.",
-            "Take one down and pass it around, 27 bottles of beer on the wall.",
-            "",
-            "27 bottles of beer on the wall, 27 bottles of beer.",
-            "Take one down and pass it around, 26 bottles of beer on the wall.",
-            "",
-            "26 bottles of beer on the wall, 26 bottles of beer.",
-            "Take one down and pass it around, 25 bottles of beer on the wall.",
-            "",
-            "25 bottles of beer on the wall, 25 bottles of beer.",
-            "Take one down and pass it around, 24 bottles of beer on the wall.",
-            "",
-            "24 bottles of beer on the wall, 24 bottles of beer.",
-            "Take one down and pass it around, 23 bottles of beer on the wall.",
-            "",
-            "23 bottles of beer on the wall, 23 bottles of beer.",
-            "Take one down and pass it around, 22 bottles of beer on the wall.",
-            "",
-            "22 bottles of beer on the wall, 22 bottles of beer.",
-            "Take one down and pass it around, 21 bottles of beer on the wall.",
-            "",
-            "21 bottles of beer on the wall, 21 bottles of beer.",
-            "Take one down and pass it around, 20 bottles of beer on the wall.",
-            "",
-            "20 bottles of beer on the wall, 20 bottles of beer.",
-            "Take one down and pass it around, 19 bottles of beer on the wall.",
-            "",
-            "19 bottles of beer on the wall, 19 bottles of beer.",
-            "Take one down and pass it around, 18 bottles of beer on the wall.",
-            "",
-            "18 bottles of beer on the wall, 18 bottles of beer.",
-            "Take one down and pass it around, 17 bottles of beer on the wall.",
-            "",
-            "17 bottles of beer on the wall, 17 bottles of beer.",
-            "Take one down and pass it around, 16 bottles of beer on the wall.",
-            "",
-            "16 bottles of beer on the wall, 16 bottles of beer.",
-            "Take one down and pass it around, 15 bottles of beer on the wall.",
-            "",
-            "15 bottles of beer on the wall, 15 bottles of beer.",
-            "Take one down and pass it around, 14 bottles of beer on the wall.",
-            "",
-            "14 bottles of beer on the wall, 14 bottles of beer.",
-            "Take one down and pass it around, 13 bottles of beer on the wall.",
-            "",
-            "13 bottles of beer on the wall, 13 bottles of beer.",
-            "Take one down and pass it around, 12 bottles of beer on the wall.",
-            "",
-            "12 bottles of beer on the wall, 12 bottles of beer.",
-            "Take one down and pass it around, 11 bottles of beer on the wall.",
-            "",
-            "11 bottles of beer on the wall, 11 bottles of beer.",
-            "Take one down and pass it around, 10 bottles of beer on the wall.",
-            "",
-            "10 bottles of beer on the wall, 10 bottles of beer.",
-            "Take one down and pass it around, 9 bottles of beer on the wall.",
-            "",
-            "9 bottles of beer on the wall, 9 bottles of beer.",
-            "Take one down and pass it around, 8 bottles of beer on the wall.",
-            "",
-            "8 bottles of beer on the wall, 8 bottles of beer.",
-            "Take one down and pass it around, 7 bottles of beer on the wall.",
-            "",
-            "7 bottles of beer on the wall, 7 bottles of beer.",
-            "Take one down and pass it around, 6 bottles of beer on the wall.",
-            "",
-            "6 bottles of beer on the wall, 6 bottles of beer.",
-            "Take one down and pass it around, 5 bottles of beer on the wall.",
-            "",
-            "5 bottles of beer on the wall, 5 bottles of beer.",
-            "Take one down and pass it around, 4 bottles of beer on the wall.",
-            "",
-            "4 bottles of beer on the wall, 4 bottles of beer.",
-            "Take one down and pass it around, 3 bottles of beer on the wall.",
-            "",
-            "3 bottles of beer on the wall, 3 bottles of beer.",
-            "Take one down and pass it around, 2 bottles of beer on the wall.",
-            "",
-            "2 bottles of beer on the wall, 2 bottles of beer.",
-            "Take one down and pass it around, 1 bottle of beer on the wall.",
-            "",
-            "1 bottle of beer on the wall, 1 bottle of beer.",
-            "Take it down and pass it around, no more bottles of beer on the wall.",
-            "",
-            "No more bottles of beer on the wall, no more bottles of beer.",
-            "Go to the store and buy some more, 99 bottles of beer on the wall.",
-        ]
-        self.assertEqual(recite(start=99, take=100), expected)
+    def test_two_groups_of_four_is_cheaper_than_group_of_five_plus_group_of_three(self):
+        basket = [1, 1, 2, 2, 3, 3, 4, 5]
+        self.assertEqual(total(basket), 5120)
+
+    def test_two_groups_of_four_is_cheaper_than_groups_of_five_and_three(self):
+        basket = [1, 1, 2, 3, 4, 4, 5, 5]
+        self.assertEqual(total(basket), 5120)
+
+    def test_group_of_four_plus_group_of_two_is_cheaper_than_two_groups_of_three(self):
+        basket = [1, 1, 2, 2, 3, 4]
+        self.assertEqual(total(basket), 4080)
+
+    def test_two_each_of_first_four_books_and_one_copy_each_of_rest(self):
+        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5]
+        self.assertEqual(total(basket), 5560)
+
+    def test_two_copies_of_each_book(self):
+        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+        self.assertEqual(total(basket), 6000)
+
+    def test_three_copies_of_first_book_and_two_each_of_remaining(self):
+        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 1]
+        self.assertEqual(total(basket), 6800)
+
+    def test_three_each_of_first_two_books_and_two_each_of_remaining_books(self):
+        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2]
+        self.assertEqual(total(basket), 7520)
+
+    def test_four_groups_of_four_are_cheaper_than_two_groups_each_of_five_and_three(
+        self,
+    ):
+        basket = [1, 1, 2, 2, 3, 3, 4, 5, 1, 1, 2, 2, 3, 3, 4, 5]
+        self.assertEqual(total(basket), 10240)
+
+    def test_check_that_groups_of_four_are_created_properly_even_when_there_are_more_groups_of_three_than_groups_of_five(
+        self,
+    ):
+        basket = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5]
+        self.assertEqual(total(basket), 14560)
+
+    def test_one_group_of_one_and_four_is_cheaper_than_one_group_of_two_and_three(self):
+        basket = [1, 1, 2, 3, 4]
+        self.assertEqual(total(basket), 3360)
+
+    def test_one_group_of_one_and_two_plus_three_groups_of_four_is_cheaper_than_one_group_of_each_size(
+        self,
+    ):
+        basket = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]
+        self.assertEqual(total(basket), 10000)
+
+    # Additional tests for this track
+
+    def test_two_groups_of_four_and_a_group_of_five(self):
+        basket = [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]
+        self.assertEqual(total(basket), 8120)
+
+    def test_shuffled_book_order(self):
+        basket = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3]
+        self.assertEqual(total(basket), 8120)
