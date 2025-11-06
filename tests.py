@@ -1,97 +1,102 @@
+# These tests are auto-generated with test data from:
+# https://github.com/exercism/problem-specifications/tree/main/exercises/list-ops/canonical-data.json
+# File last updated on 2023-07-19
+
 import unittest
 
-import main
-from main import Hangman
+from main import (
+    append,
+    concat,
+    foldl,
+    foldr,
+    length,
+    reverse,
+    filter as list_ops_filter,
+    map as list_ops_map,
+)
 
 
-# Tests adapted from csharp//hangman/HangmanTest.cs
+class ListOpsTest(unittest.TestCase):
+    def test_append_empty_lists(self):
+        self.assertEqual(append([], []), [])
 
-class HangmanTests(unittest.TestCase):
-    def test_initially_9_failures_are_allowed(self):
-        game = Hangman('foo')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 9)
+    def test_append_list_to_empty_list(self):
+        self.assertEqual(append([], [1, 2, 3, 4]), [1, 2, 3, 4])
 
-    def test_initially_no_letters_are_guessed(self):
-        game = Hangman('foo')
+    def test_append_empty_list_to_list(self):
+        self.assertEqual(append([1, 2, 3, 4], []), [1, 2, 3, 4])
 
-        self.assertEqual(game.get_masked_word(), '___')
+    def test_append_non_empty_lists(self):
+        self.assertEqual(append([1, 2], [2, 3, 4, 5]), [1, 2, 2, 3, 4, 5])
 
-    def test_after_10_failures_the_game_is_over(self):
-        game = Hangman('foo')
+    def test_concat_empty_list(self):
+        self.assertEqual(concat([]), [])
 
-        for i in range(10):
-            game.guess('x')
+    def test_concat_list_of_lists(self):
+        self.assertEqual(concat([[1, 2], [3], [], [4, 5, 6]]), [1, 2, 3, 4, 5, 6])
 
-        self.assertEqual(game.get_status(), main.STATUS_LOSE)
-        with self.assertRaises(ValueError) as err:
-            game.guess('x')
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "The game has already ended.")
+    def test_concat_list_of_nested_lists(self):
+        self.assertEqual(
+            concat([[[1], [2]], [[3]], [[]], [[4, 5, 6]]]),
+            [[1], [2], [3], [], [4, 5, 6]],
+        )
 
-    def test_feeding_a_correct_letter_removes_underscores(self):
-        game = Hangman('foobar')
+    def test_filter_empty_list(self):
+        self.assertEqual(list_ops_filter(lambda x: x % 2 == 1, []), [])
 
-        game.guess('b')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 9)
-        self.assertEqual(game.get_masked_word(), '___b__')
+    def test_filter_non_empty_list(self):
+        self.assertEqual(list_ops_filter(lambda x: x % 2 == 1, [1, 2, 3, 5]), [1, 3, 5])
 
-        game.guess('o')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 9)
-        self.assertEqual(game.get_masked_word(), '_oob__')
+    def test_length_empty_list(self):
+        self.assertEqual(length([]), 0)
 
-    def test_feeding_a_correct_letter_twice_counts_as_a_failure(self):
-        game = Hangman('foobar')
+    def test_length_non_empty_list(self):
+        self.assertEqual(length([1, 2, 3, 4]), 4)
 
-        game.guess('b')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 9)
-        self.assertEqual(game.get_masked_word(), '___b__')
+    def test_map_empty_list(self):
+        self.assertEqual(list_ops_map(lambda x: x + 1, []), [])
 
-        game.guess('b')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 8)
-        self.assertEqual(game.get_masked_word(), '___b__')
+    def test_map_non_empty_list(self):
+        self.assertEqual(list_ops_map(lambda x: x + 1, [1, 3, 5, 7]), [2, 4, 6, 8])
 
-    def test_getting_all_the_letters_right_makes_for_a_win(self):
-        game = Hangman('hello')
+    def test_foldl_empty_list(self):
+        self.assertEqual(foldl(lambda acc, el: el * acc, [], 2), 2)
 
-        game.guess('b')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 8)
-        self.assertEqual(game.get_masked_word(), '_____')
+    def test_foldl_direction_independent_function_applied_to_non_empty_list(self):
+        self.assertEqual(foldl(lambda acc, el: el + acc, [1, 2, 3, 4], 5), 15)
 
-        game.guess('e')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 8)
-        self.assertEqual(game.get_masked_word(), '_e___')
+    def test_foldl_direction_dependent_function_applied_to_non_empty_list(self):
+        self.assertEqual(foldl(lambda acc, el: el / acc, [1, 2, 3, 4], 24), 64)
 
-        game.guess('l')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 8)
-        self.assertEqual(game.get_masked_word(), '_ell_')
+    def test_foldr_empty_list(self):
+        self.assertEqual(foldr(lambda acc, el: el * acc, [], 2), 2)
 
-        game.guess('o')
-        self.assertEqual(game.get_status(), main.STATUS_ONGOING)
-        self.assertEqual(game.remaining_guesses, 8)
-        self.assertEqual(game.get_masked_word(), '_ello')
+    def test_foldr_direction_independent_function_applied_to_non_empty_list(self):
+        self.assertEqual(foldr(lambda acc, el: el + acc, [1, 2, 3, 4], 5), 15)
 
-        game.guess('h')
-        self.assertEqual(game.get_status(), main.STATUS_WIN)
-        self.assertEqual(game.get_masked_word(), 'hello')
+    def test_foldr_direction_dependent_function_applied_to_non_empty_list(self):
+        self.assertEqual(foldr(lambda acc, el: el / acc, [1, 2, 3, 4], 24), 9)
 
-        with self.assertRaises(ValueError) as err:
-            game.guess('x')
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "The game has already ended.")
+    def test_reverse_empty_list(self):
+        self.assertEqual(reverse([]), [])
 
-    def test_winning_on_last_guess_still_counts_as_a_win(self):
-        game = Hangman('aaa')
-        for ch in 'bcdefghij':
-            game.guess(ch)
-        game.guess('a')
-        self.assertEqual(game.remaining_guesses, 0)
-        self.assertEqual(game.get_status(), main.STATUS_WIN)
-        self.assertEqual(game.get_masked_word(), 'aaa')
+    def test_reverse_non_empty_list(self):
+        self.assertEqual(reverse([1, 3, 5, 7]), [7, 5, 3, 1])
+
+    def test_reverse_list_of_lists_is_not_flattened(self):
+        self.assertEqual(
+            reverse([[1, 2], [3], [], [4, 5, 6]]), [[4, 5, 6], [], [3], [1, 2]]
+        )
+
+    # Additional tests for this track
+
+    def test_foldr_foldr_add_string(self):
+        self.assertEqual(
+            foldr(
+                lambda acc, el: el + acc, ["e", "x", "e", "r", "c", "i", "s", "m"], "!"
+            ),
+            "exercism!",
+        )
+
+    def test_reverse_reverse_mixed_types(self):
+        self.assertEqual(reverse(["xyz", 4.0, "cat", 1]), [1, "cat", 4.0, "xyz"])
