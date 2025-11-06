@@ -1,138 +1,118 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/variable-length-quantity/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/wordy/canonical-data.json
 # File last updated on 2023-07-19
 
 import unittest
 
 from main import (
-    decode,
-    encode,
+    answer,
 )
 
 
-class VariableLengthQuantityTest(unittest.TestCase):
-    def test_zero(self):
-        self.assertEqual(encode([0x0]), [0x0])
+class WordyTest(unittest.TestCase):
+    def test_just_a_number(self):
+        self.assertEqual(answer("What is 5?"), 5)
 
-    def test_arbitrary_single_byte(self):
-        self.assertEqual(encode([0x40]), [0x40])
+    def test_addition(self):
+        self.assertEqual(answer("What is 1 plus 1?"), 2)
 
-    def test_largest_single_byte(self):
-        self.assertEqual(encode([0x7F]), [0x7F])
+    def test_more_addition(self):
+        self.assertEqual(answer("What is 53 plus 2?"), 55)
 
-    def test_smallest_double_byte(self):
-        self.assertEqual(encode([0x80]), [0x81, 0x0])
+    def test_addition_with_negative_numbers(self):
+        self.assertEqual(answer("What is -1 plus -10?"), -11)
 
-    def test_arbitrary_double_byte(self):
-        self.assertEqual(encode([0x2000]), [0xC0, 0x0])
+    def test_large_addition(self):
+        self.assertEqual(answer("What is 123 plus 45678?"), 45801)
 
-    def test_largest_double_byte(self):
-        self.assertEqual(encode([0x3FFF]), [0xFF, 0x7F])
+    def test_subtraction(self):
+        self.assertEqual(answer("What is 4 minus -12?"), 16)
 
-    def test_smallest_triple_byte(self):
-        self.assertEqual(encode([0x4000]), [0x81, 0x80, 0x0])
+    def test_multiplication(self):
+        self.assertEqual(answer("What is -3 multiplied by 25?"), -75)
 
-    def test_arbitrary_triple_byte(self):
-        self.assertEqual(encode([0x100000]), [0xC0, 0x80, 0x0])
+    def test_division(self):
+        self.assertEqual(answer("What is 33 divided by -3?"), -11)
 
-    def test_largest_triple_byte(self):
-        self.assertEqual(encode([0x1FFFFF]), [0xFF, 0xFF, 0x7F])
+    def test_multiple_additions(self):
+        self.assertEqual(answer("What is 1 plus 1 plus 1?"), 3)
 
-    def test_smallest_quadruple_byte(self):
-        self.assertEqual(encode([0x200000]), [0x81, 0x80, 0x80, 0x0])
+    def test_addition_and_subtraction(self):
+        self.assertEqual(answer("What is 1 plus 5 minus -2?"), 8)
 
-    def test_arbitrary_quadruple_byte(self):
-        self.assertEqual(encode([0x8000000]), [0xC0, 0x80, 0x80, 0x0])
+    def test_multiple_subtraction(self):
+        self.assertEqual(answer("What is 20 minus 4 minus 13?"), 3)
 
-    def test_largest_quadruple_byte(self):
-        self.assertEqual(encode([0xFFFFFFF]), [0xFF, 0xFF, 0xFF, 0x7F])
+    def test_subtraction_then_addition(self):
+        self.assertEqual(answer("What is 17 minus 6 plus 3?"), 14)
 
-    def test_smallest_quintuple_byte(self):
-        self.assertEqual(encode([0x10000000]), [0x81, 0x80, 0x80, 0x80, 0x0])
+    def test_multiple_multiplication(self):
+        self.assertEqual(answer("What is 2 multiplied by -2 multiplied by 3?"), -12)
 
-    def test_arbitrary_quintuple_byte(self):
-        self.assertEqual(encode([0xFF000000]), [0x8F, 0xF8, 0x80, 0x80, 0x0])
+    def test_addition_and_multiplication(self):
+        self.assertEqual(answer("What is -3 plus 7 multiplied by -2?"), -8)
 
-    def test_maximum_32_bit_integer_input(self):
-        self.assertEqual(encode([0xFFFFFFFF]), [0x8F, 0xFF, 0xFF, 0xFF, 0x7F])
+    def test_multiple_division(self):
+        self.assertEqual(answer("What is -12 divided by 2 divided by -3?"), 2)
 
-    def test_two_single_byte_values(self):
-        self.assertEqual(encode([0x40, 0x7F]), [0x40, 0x7F])
-
-    def test_two_multi_byte_values(self):
-        self.assertEqual(
-            encode([0x4000, 0x123456]), [0x81, 0x80, 0x0, 0xC8, 0xE8, 0x56]
-        )
-
-    def test_many_multi_byte_values(self):
-        self.assertEqual(
-            encode([0x2000, 0x123456, 0xFFFFFFF, 0x0, 0x3FFF, 0x4000]),
-            [
-                0xC0,
-                0x0,
-                0xC8,
-                0xE8,
-                0x56,
-                0xFF,
-                0xFF,
-                0xFF,
-                0x7F,
-                0x0,
-                0xFF,
-                0x7F,
-                0x81,
-                0x80,
-                0x0,
-            ],
-        )
-
-    def test_one_byte(self):
-        self.assertEqual(decode([0x7F]), [0x7F])
-
-    def test_two_bytes(self):
-        self.assertEqual(decode([0xC0, 0x0]), [0x2000])
-
-    def test_three_bytes(self):
-        self.assertEqual(decode([0xFF, 0xFF, 0x7F]), [0x1FFFFF])
-
-    def test_four_bytes(self):
-        self.assertEqual(decode([0x81, 0x80, 0x80, 0x0]), [0x200000])
-
-    def test_maximum_32_bit_integer(self):
-        self.assertEqual(decode([0x8F, 0xFF, 0xFF, 0xFF, 0x7F]), [0xFFFFFFFF])
-
-    def test_incomplete_sequence_causes_error(self):
+    def test_unknown_operation(self):
         with self.assertRaises(ValueError) as err:
-            decode([0xFF])
+            answer("What is 52 cubed?")
         self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "incomplete sequence")
+        self.assertEqual(err.exception.args[0], "unknown operation")
 
-    def test_incomplete_sequence_causes_error_even_if_value_is_zero(self):
+    def test_non_math_question(self):
         with self.assertRaises(ValueError) as err:
-            decode([0x80])
+            answer("Who is the President of the United States?")
         self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "incomplete sequence")
+        self.assertEqual(err.exception.args[0], "unknown operation")
 
-    def test_multiple_values(self):
-        self.assertEqual(
-            decode(
-                [
-                    0xC0,
-                    0x0,
-                    0xC8,
-                    0xE8,
-                    0x56,
-                    0xFF,
-                    0xFF,
-                    0xFF,
-                    0x7F,
-                    0x0,
-                    0xFF,
-                    0x7F,
-                    0x81,
-                    0x80,
-                    0x0,
-                ]
-            ),
-            [0x2000, 0x123456, 0xFFFFFFF, 0x0, 0x3FFF, 0x4000],
-        )
+    def test_reject_problem_missing_an_operand(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 1 plus?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_reject_problem_with_no_operands_or_operators(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_reject_two_operations_in_a_row(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 1 plus plus 2?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_reject_two_numbers_in_a_row(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 1 plus 2 1?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_reject_postfix_notation(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 1 2 plus?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_reject_prefix_notation(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is plus 1 2?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    # Additional tests for this track
+
+    def test_missing_operation(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 2 2 minus 3?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
+
+    def test_missing_number(self):
+        with self.assertRaises(ValueError) as err:
+            answer("What is 7 plus multiplied by -2?")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "syntax error")
