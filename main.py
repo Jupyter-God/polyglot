@@ -1,6 +1,2 @@
-def encode(plain_text: str, a: int, b: int) -> str:
-    pass
-
-
-def decode(ciphered_text: str, a: int, b: int) -> str:
+def recite(start: int, take: int = 1) -> list[str]:
     pass
