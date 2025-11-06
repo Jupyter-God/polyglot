@@ -1,18 +1,9 @@
-from typing import Callable
-
-
-class InputCell:
-    def __init__(self, initial_value: int):
-        self.value = None
-
-
-class ComputeCell:
-    def __init__(self, inputs: list, compute_function: Callable):
-        self.value = None
-
-    def add_callback(self, callback: Callable) -> None:
+class RestAPI:
+    def __init__(self, database: dict | None = None):
         pass
 
-    def remove_callback(self, callback: Callable) -> None:
+    def get(self, url: str, payload: str | None = None) -> str:
         pass
-    
+
+    def post(self, url: str, payload: str | None = None) -> str:
+        pass
