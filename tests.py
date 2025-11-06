@@ -1,263 +1,86 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/forth/canonical-data.json
-# File last updated on 2024-11-04
+# https://github.com/exercism/problem-specifications/tree/main/exercises/go-counting/canonical-data.json
+# File last updated on 2023-07-19
 
 import unittest
 
-from main import (
-    evaluate,
-    StackUnderflowError,
-)
+from main import Board
+
+WHITE = "W"
+BLACK = "B"
+NONE = ""
 
 
-class ForthTest(unittest.TestCase):
-    def test_parsing_and_numbers_numbers_just_get_pushed_onto_the_stack(self):
-        self.assertEqual(evaluate(["1 2 3 4 5"]), [1, 2, 3, 4, 5])
+class GoCountingTest(unittest.TestCase):
+    def test_black_corner_territory_on_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
+        stone, territory = board.territory(x=0, y=1)
+        self.assertEqual(stone, BLACK)
+        self.assertSetEqual(territory, {(0, 0), (0, 1), (1, 0)})
 
-    def test_parsing_and_numbers_pushes_negative_numbers_onto_the_stack(self):
-        self.assertEqual(evaluate(["-1 -2 -3 -4 -5"]), [-1, -2, -3, -4, -5])
+    def test_white_center_territory_on_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
+        stone, territory = board.territory(x=2, y=3)
+        self.assertEqual(stone, WHITE)
+        self.assertSetEqual(territory, {(2, 3)})
 
-    def test_addition_can_add_two_numbers(self):
-        self.assertEqual(evaluate(["1 2 +"]), [3])
+    def test_open_corner_territory_on_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
+        stone, territory = board.territory(x=1, y=4)
+        self.assertEqual(stone, NONE)
+        self.assertSetEqual(territory, {(0, 3), (0, 4), (1, 4)})
 
-    def test_addition_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["+"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
+    def test_a_stone_and_not_a_territory_on_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
+        stone, territory = board.territory(x=1, y=1)
+        self.assertEqual(stone, NONE)
+        self.assertSetEqual(territory, set())
 
-    def test_addition_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 +"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_addition_more_than_two_values_on_the_stack(self):
-        self.assertEqual(evaluate(["1 2 3 +"]), [1, 5])
-
-    def test_subtraction_can_subtract_two_numbers(self):
-        self.assertEqual(evaluate(["3 4 -"]), [-1])
-
-    def test_subtraction_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["-"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_subtraction_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 -"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_subtraction_more_than_two_values_on_the_stack(self):
-        self.assertEqual(evaluate(["1 12 3 -"]), [1, 9])
-
-    def test_multiplication_can_multiply_two_numbers(self):
-        self.assertEqual(evaluate(["2 4 *"]), [8])
-
-    def test_multiplication_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["*"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_multiplication_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 *"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_multiplication_more_than_two_values_on_the_stack(self):
-        self.assertEqual(evaluate(["1 2 3 *"]), [1, 6])
-
-    def test_division_can_divide_two_numbers(self):
-        self.assertEqual(evaluate(["12 3 /"]), [4])
-
-    def test_division_performs_integer_division(self):
-        self.assertEqual(evaluate(["8 3 /"]), [2])
-
-    def test_division_errors_if_dividing_by_zero(self):
-        # divide by zero
-        with self.assertRaises(ZeroDivisionError) as err:
-            evaluate(["4 0 /"])
-        self.assertEqual(type(err.exception), ZeroDivisionError)
-        self.assertEqual(str(err.exception.args[0]), "divide by zero")
-
-    def test_division_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["/"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_division_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 /"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_division_more_than_two_values_on_the_stack(self):
-        self.assertEqual(evaluate(["1 12 3 /"]), [1, 4])
-
-    def test_combined_arithmetic_addition_and_subtraction(self):
-        self.assertEqual(evaluate(["1 2 + 4 -"]), [-1])
-
-    def test_combined_arithmetic_multiplication_and_division(self):
-        self.assertEqual(evaluate(["2 4 * 3 /"]), [2])
-
-    def test_combined_arithmetic_multiplication_and_addition(self):
-        self.assertEqual(evaluate(["1 3 4 * +"]), [13])
-
-    def test_combined_arithmetic_addition_and_multiplication(self):
-        self.assertEqual(evaluate(["1 3 4 + *"]), [7])
-
-    def test_dup_copies_a_value_on_the_stack(self):
-        self.assertEqual(evaluate(["1 dup"]), [1, 1])
-
-    def test_dup_copies_the_top_value_on_the_stack(self):
-        self.assertEqual(evaluate(["1 2 dup"]), [1, 2, 2])
-
-    def test_dup_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["dup"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_drop_removes_the_top_value_on_the_stack_if_it_is_the_only_one(self):
-        self.assertEqual(evaluate(["1 drop"]), [])
-
-    def test_drop_removes_the_top_value_on_the_stack_if_it_is_not_the_only_one(self):
-        self.assertEqual(evaluate(["1 2 drop"]), [1])
-
-    def test_drop_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["drop"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_swap_swaps_the_top_two_values_on_the_stack_if_they_are_the_only_ones(self):
-        self.assertEqual(evaluate(["1 2 swap"]), [2, 1])
-
-    def test_swap_swaps_the_top_two_values_on_the_stack_if_they_are_not_the_only_ones(
-        self,
-    ):
-        self.assertEqual(evaluate(["1 2 3 swap"]), [1, 3, 2])
-
-    def test_swap_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["swap"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_swap_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 swap"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_over_copies_the_second_element_if_there_are_only_two(self):
-        self.assertEqual(evaluate(["1 2 over"]), [1, 2, 1])
-
-    def test_over_copies_the_second_element_if_there_are_more_than_two(self):
-        self.assertEqual(evaluate(["1 2 3 over"]), [1, 2, 3, 2])
-
-    def test_over_errors_if_there_is_nothing_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["over"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_over_errors_if_there_is_only_one_value_on_the_stack(self):
-        with self.assertRaises(StackUnderflowError) as err:
-            evaluate(["1 over"])
-        self.assertEqual(type(err.exception), StackUnderflowError)
-        self.assertEqual(
-            str(err.exception.args[0]), "Insufficient number of items in stack"
-        )
-
-    def test_user_defined_words_can_consist_of_built_in_words(self):
-        self.assertEqual(evaluate([": dup-twice dup dup ;", "1 dup-twice"]), [1, 1, 1])
-
-    def test_user_defined_words_execute_in_the_right_order(self):
-        self.assertEqual(evaluate([": countup 1 2 3 ;", "countup"]), [1, 2, 3])
-
-    def test_user_defined_words_can_override_other_user_defined_words(self):
-        self.assertEqual(
-            evaluate([": foo dup ;", ": foo dup dup ;", "1 foo"]), [1, 1, 1]
-        )
-
-    def test_user_defined_words_can_override_built_in_words(self):
-        self.assertEqual(evaluate([": swap dup ;", "1 swap"]), [1, 1])
-
-    def test_user_defined_words_can_override_built_in_operators(self):
-        self.assertEqual(evaluate([": + * ;", "3 4 +"]), [12])
-
-    def test_user_defined_words_can_use_different_words_with_the_same_name(self):
-        self.assertEqual(
-            evaluate([": foo 5 ;", ": bar foo ;", ": foo 6 ;", "bar foo"]), [5, 6]
-        )
-
-    def test_user_defined_words_can_define_word_that_uses_word_with_the_same_name(self):
-        self.assertEqual(evaluate([": foo 10 ;", ": foo foo 1 + ;", "foo"]), [11])
-
-    def test_user_defined_words_cannot_redefine_non_negative_numbers(self):
+    def test_invalid_because_x_is_too_low_for_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
         with self.assertRaises(ValueError) as err:
-            evaluate([": 1 2 ;"])
+            board.territory(x=-1, y=1)
         self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(str(err.exception.args[0]), "illegal operation")
+        self.assertEqual(err.exception.args[0], "Invalid coordinate")
 
-    def test_user_defined_words_cannot_redefine_negative_numbers(self):
+    def test_invalid_because_x_is_too_high_for_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
         with self.assertRaises(ValueError) as err:
-            evaluate([": -1 2 ;"])
+            board.territory(x=5, y=1)
         self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(str(err.exception.args[0]), "illegal operation")
+        self.assertEqual(err.exception.args[0], "Invalid coordinate")
 
-    def test_user_defined_words_errors_if_executing_a_non_existent_word(self):
+    def test_invalid_because_y_is_too_low_for_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
         with self.assertRaises(ValueError) as err:
-            evaluate(["foo"])
+            board.territory(x=1, y=-1)
         self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(str(err.exception.args[0]), "undefined operation")
+        self.assertEqual(err.exception.args[0], "Invalid coordinate")
 
-    def test_case_insensitivity_dup_is_case_insensitive(self):
-        self.assertEqual(evaluate(["1 DUP Dup dup"]), [1, 1, 1, 1])
+    def test_invalid_because_y_is_too_high_for_5x5_board(self):
+        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
+        with self.assertRaises(ValueError) as err:
+            board.territory(x=1, y=5)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Invalid coordinate")
 
-    def test_case_insensitivity_drop_is_case_insensitive(self):
-        self.assertEqual(evaluate(["1 2 3 4 DROP Drop drop"]), [1])
+    def test_one_territory_is_the_whole_board(self):
+        board = Board([" "])
+        territories = board.territories()
+        self.assertSetEqual(territories[BLACK], set())
+        self.assertSetEqual(territories[WHITE], set())
+        self.assertSetEqual(territories[NONE], {(0, 0)})
 
-    def test_case_insensitivity_swap_is_case_insensitive(self):
-        self.assertEqual(evaluate(["1 2 SWAP 3 Swap 4 swap"]), [2, 3, 4, 1])
+    def test_two_territory_rectangular_board(self):
+        board = Board([" BW ", " BW "])
+        territories = board.territories()
+        self.assertSetEqual(territories[BLACK], {(0, 0), (0, 1)})
+        self.assertSetEqual(territories[WHITE], {(3, 0), (3, 1)})
+        self.assertSetEqual(territories[NONE], set())
 
-    def test_case_insensitivity_over_is_case_insensitive(self):
-        self.assertEqual(evaluate(["1 2 OVER Over over"]), [1, 2, 1, 2, 1])
-
-    def test_case_insensitivity_user_defined_words_are_case_insensitive(self):
-        self.assertEqual(evaluate([": foo dup ;", "1 FOO Foo foo"]), [1, 1, 1, 1])
-
-    def test_case_insensitivity_definitions_are_case_insensitive(self):
-        self.assertEqual(evaluate([": SWAP DUP Dup dup ;", "1 swap"]), [1, 1, 1, 1])
+    def test_two_region_rectangular_board(self):
+        board = Board([" B "])
+        territories = board.territories()
+        self.assertSetEqual(territories[BLACK], {(0, 0), (2, 0)})
+        self.assertSetEqual(territories[WHITE], set())
+        self.assertSetEqual(territories[NONE], set())

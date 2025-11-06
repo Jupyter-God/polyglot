@@ -1,39 +1,15 @@
-
-class Board:
-    """Count territories of each player in a Go game
-
-    Args:
-        board (list[str]): A two-dimensional Go board
-    """
-
-    def __init__(self, board: list[str]):
+class School:
+    def __init__(self):
         pass
 
-    def territory(self, x: int, y: int) -> tuple[str, set[tuple[int, int]]]:
-        """Find the owner and the territories given a coordinate on
-           the board
-
-        Args:
-            x (int): Column on the board
-            y (int): Row on the board
-
-        Returns:
-            (str, set): A tuple, the first element being the owner
-                        of that area.  One of "W", "B", "".  The
-                        second being a set of coordinates, representing
-                        the owner's territories.
-        """
+    def add_student(self, name: str, grade: int) -> None:
         pass
 
-    def territories(self) -> dict[str, set[tuple[int, int]]]:
-        """Find the owners and the territories of the whole board
+    def roster(self) -> list[str]:
+        pass
 
-        Args:
-            none
+    def grade(self, grade_number: int) -> list[str]:
+        pass
 
-        Returns:
-            dict(str, set): A dictionary whose key being the owner
-                        , i.e. "W", "B", "".  The value being a set
-                        of coordinates owned by the owner.
-        """
+    def added(self) -> list[bool]:
         pass
