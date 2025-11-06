@@ -1,7 +1,2 @@
-
-class ConnectGame:
-    def __init__(self, board: str):
-        pass
-
-    def get_winner(self) -> str:
-        pass
+def can_chain(dominoes: list[tuple[int, int]]) -> list[tuple[int, int]] | None:
+    pass
