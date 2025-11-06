@@ -1,83 +1,191 @@
-# These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/transpose/canonical-data.json
-# File last updated on 2024-08-26
-
 import unittest
 
-from main import (
-    transpose,
-)
+from main import Record, BuildTree
 
 
-class TransposeTest(unittest.TestCase):
-    def test_empty_string(self):
-        text = ""
-        expected = ""
+class TreeBuildingTest(unittest.TestCase):
+    """
+        Record(record_id, parent_id): records given to be processed
+        Node(node_id): Node in tree
+        BuildTree(records): records as argument and returns tree
+        BuildTree should raise ValueError if given records are invalid
+    """
 
-        self.assertEqual(transpose(text), expected)
+    def test_empty_list_input(self):
+        records = []
+        root = BuildTree(records)
+        self.assertIsNone(root)
 
-    def test_two_characters_in_a_row(self):
-        text = "A1"
-        expected = "A\n1"
+    def test_one_node(self):
+        records = [
+            Record(0, 0)
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_leaf(root, node_id=0)
 
-    def test_two_characters_in_a_column(self):
-        text = "A\n1"
-        expected = "A1"
+    def test_three_nodes_in_order(self):
+        records = [
+            Record(0, 0),
+            Record(1, 0),
+            Record(2, 0)
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_branch(root, node_id=0, children_count=2)
+        self.assert_node_is_leaf(root.children[0], node_id=1)
+        self.assert_node_is_leaf(root.children[1], node_id=2)
 
-    def test_simple(self):
-        text = "ABC\n123"
-        expected = "A1\nB2\nC3"
+    def test_three_nodes_in_reverse_order(self):
+        records = [
+            Record(2, 0),
+            Record(1, 0),
+            Record(0, 0)
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_branch(root, node_id=0, children_count=2)
+        self.assert_node_is_leaf(root.children[0], node_id=1)
+        self.assert_node_is_leaf(root.children[1], node_id=2)
 
-    def test_single_line(self):
-        text = "Single line."
-        expected = "S\ni\nn\ng\nl\ne\n \nl\ni\nn\ne\n."
+    def test_more_than_two_children(self):
+        records = [
+            Record(0, 0),
+            Record(1, 0),
+            Record(2, 0),
+            Record(3, 0)
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_branch(root, node_id=0, children_count=3)
+        self.assert_node_is_leaf(root.children[0], node_id=1)
+        self.assert_node_is_leaf(root.children[1], node_id=2)
+        self.assert_node_is_leaf(root.children[2], node_id=3)
 
-    def test_first_line_longer_than_second_line(self):
-        text = "The fourth line.\nThe fifth line."
-        expected = "TT\nhh\nee\n  \nff\noi\nuf\nrt\nth\nh \n l\nli\nin\nne\ne.\n."
+    def test_binary_tree(self):
+        records = [
+            Record(6, 2),
+            Record(0, 0),
+            Record(3, 1),
+            Record(2, 0),
+            Record(4, 1),
+            Record(5, 2),
+            Record(1, 0)
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_branch(root, 0, 2)
+        self.assert_node_is_branch(root.children[0], 1, 2)
+        self.assert_node_is_branch(root.children[1], 2, 2)
+        self.assert_node_is_leaf(root.children[0].children[0], 3)
+        self.assert_node_is_leaf(root.children[0].children[1], 4)
+        self.assert_node_is_leaf(root.children[1].children[0], 5)
+        self.assert_node_is_leaf(root.children[1].children[1], 6)
 
-    def test_second_line_longer_than_first_line(self):
-        text = "The first line.\nThe second line."
-        expected = "TT\nhh\nee\n  \nfs\nie\nrc\nso\ntn\n d\nl \nil\nni\nen\n.e\n ."
+    def test_unbalanced_tree(self):
+        records = [
+            Record(0, 0),
+            Record(1, 0),
+            Record(2, 0),
+            Record(3, 1),
+            Record(4, 1),
+            Record(5, 1),
+            Record(6, 2),
+        ]
+        root = BuildTree(records)
 
-        self.assertEqual(transpose(text), expected)
+        self.assert_node_is_branch(root, 0, 2)
+        self.assert_node_is_branch(root.children[0], 1, 3)
+        self.assert_node_is_branch(root.children[1], 2, 1)
+        self.assert_node_is_leaf(root.children[0].children[0], 3)
+        self.assert_node_is_leaf(root.children[0].children[1], 4)
+        self.assert_node_is_leaf(root.children[0].children[2], 5)
+        self.assert_node_is_leaf(root.children[1].children[0], 6)
 
-    def test_mixed_line_length(self):
-        text = "The longest line.\nA long line.\nA longer line.\nA line."
-        expected = "TAAA\nh   \nelll\n ooi\nlnnn\nogge\nn e.\nglr\nei \nsnl\ntei\n .n\nl e\ni .\nn\ne\n."
+    def test_root_node_has_parent(self):
+        records = [
+            Record(0, 1),
+            Record(1, 0)
+        ]
+        # Root parent_id should be equal to record_id(0)
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Node parent_id should be smaller than it's record_id.")
 
-        self.assertEqual(transpose(text), expected)
+    def test_no_root_node(self):
+        records = [
+            Record(1, 0),
+            Record(2, 0)
+        ]
+        # Record with record_id 0 (root) is missing
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Record id is invalid or out of order.")
 
-    def test_square(self):
-        text = "HEART\nEMBER\nABUSE\nRESIN\nTREND"
-        expected = "HEART\nEMBER\nABUSE\nRESIN\nTREND"
+    def test_non_continuous(self):
+        records = [
+            Record(2, 0),
+            Record(4, 2),
+            Record(1, 0),
+            Record(0, 0)
+        ]
+        # Record with record_id 3 is missing
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Record id is invalid or out of order.")
 
-        self.assertEqual(transpose(text), expected)
+    def test_cycle_directly(self):
+        records = [
+            Record(5, 2),
+            Record(3, 2),
+            Record(2, 2),
+            Record(4, 1),
+            Record(1, 0),
+            Record(0, 0),
+            Record(6, 3)
+        ]
+        # Cycle caused by Record 2 with parent_id pointing to itself
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Only root should have equal record and parent id.")
 
-    def test_rectangle(self):
-        text = "FRACTURE\nOUTLINED\nBLOOMING\nSEPTETTE"
-        expected = "FOBS\nRULE\nATOP\nCLOT\nTIME\nUNIT\nRENT\nEDGE"
+    def test_cycle_indirectly(self):
+        records = [
+            Record(5, 2),
+            Record(3, 2),
+            Record(2, 6),
+            Record(4, 1),
+            Record(1, 0),
+            Record(0, 0),
+            Record(6, 3)
+        ]
+        # Cycle caused by Record 2 with parent_id(6) greater than record_id(2)
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Node parent_id should be smaller than it's record_id.")
 
-        self.assertEqual(transpose(text), expected)
+    def test_higher_id_parent_of_lower_id(self):
+        records = [
+            Record(0, 0),
+            Record(2, 0),
+            Record(1, 2)
+        ]
+        # Record 1 have parent_id(2) greater than record_id(1)
+        with self.assertRaises(ValueError) as err:
+            BuildTree(records)
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "Node parent_id should be smaller than it's record_id.")
 
-    def test_triangle(self):
-        text = "T\nEE\nAAA\nSSSS\nEEEEE\nRRRRRR"
-        expected = "TEASER\n EASER\n  ASER\n   SER\n    ER\n     R"
+    def assert_node_is_branch(self, node, node_id, children_count):
+        self.assertEqual(node.node_id, node_id)
+        self.assertNotEqual(len(node.children), 0)
+        self.assertEqual(len(node.children), children_count)
 
-        self.assertEqual(transpose(text), expected)
-
-    def test_jagged_triangle(self):
-        text = "11\n2\n3333\n444\n555555\n66666"
-        expected = "123456\n1 3456\n  3456\n  3 56\n    56\n    5"
-
-        self.assertEqual(transpose(text), expected)
+    def assert_node_is_leaf(self, node, node_id):
+        self.assertEqual(node.node_id, node_id)
+        self.assertEqual(len(node.children), 0)
