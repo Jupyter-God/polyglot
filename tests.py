@@ -1,122 +1,77 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/phone-number/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/pig-latin/canonical-data.json
 # File last updated on 2023-07-19
 
 import unittest
 
 from main import (
-    PhoneNumber,
+    translate,
 )
 
 
-class PhoneNumberTest(unittest.TestCase):
-    def test_cleans_the_number(self):
-        number = PhoneNumber("(223) 456-7890").number
-        self.assertEqual(number, "2234567890")
+class PigLatinTest(unittest.TestCase):
+    def test_word_beginning_with_a(self):
+        self.assertEqual(translate("apple"), "appleay")
 
-    def test_cleans_numbers_with_dots(self):
-        number = PhoneNumber("223.456.7890").number
-        self.assertEqual(number, "2234567890")
+    def test_word_beginning_with_e(self):
+        self.assertEqual(translate("ear"), "earay")
 
-    def test_cleans_numbers_with_multiple_spaces(self):
-        number = PhoneNumber("223 456   7890   ").number
-        self.assertEqual(number, "2234567890")
+    def test_word_beginning_with_i(self):
+        self.assertEqual(translate("igloo"), "iglooay")
 
-    def test_invalid_when_9_digits(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("123456789")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "must not be fewer than 10 digits")
+    def test_word_beginning_with_o(self):
+        self.assertEqual(translate("object"), "objectay")
 
-    def test_invalid_when_11_digits_does_not_start_with_a_1(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("22234567890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "11 digits must start with 1")
+    def test_word_beginning_with_u(self):
+        self.assertEqual(translate("under"), "underay")
 
-    def test_valid_when_11_digits_and_starting_with_1(self):
-        number = PhoneNumber("12234567890").number
-        self.assertEqual(number, "2234567890")
+    def test_word_beginning_with_a_vowel_and_followed_by_a_qu(self):
+        self.assertEqual(translate("equal"), "equalay")
 
-    def test_valid_when_11_digits_and_starting_with_1_even_with_punctuation(self):
-        number = PhoneNumber("+1 (223) 456-7890").number
-        self.assertEqual(number, "2234567890")
+    def test_word_beginning_with_p(self):
+        self.assertEqual(translate("pig"), "igpay")
 
-    def test_invalid_when_more_than_11_digits(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("321234567890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "must not be greater than 11 digits")
+    def test_word_beginning_with_k(self):
+        self.assertEqual(translate("koala"), "oalakay")
 
-    def test_invalid_with_letters(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("523-abc-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "letters not permitted")
+    def test_word_beginning_with_x(self):
+        self.assertEqual(translate("xenon"), "enonxay")
 
-    def test_invalid_with_punctuations(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("523-@:!-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "punctuations not permitted")
+    def test_word_beginning_with_q_without_a_following_u(self):
+        self.assertEqual(translate("qat"), "atqay")
 
-    def test_invalid_if_area_code_starts_with_0(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("(023) 456-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "area code cannot start with zero")
+    def test_word_beginning_with_ch(self):
+        self.assertEqual(translate("chair"), "airchay")
 
-    def test_invalid_if_area_code_starts_with_1(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("(123) 456-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "area code cannot start with one")
+    def test_word_beginning_with_qu(self):
+        self.assertEqual(translate("queen"), "eenquay")
 
-    def test_invalid_if_exchange_code_starts_with_0(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("(223) 056-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "exchange code cannot start with zero")
+    def test_word_beginning_with_qu_and_a_preceding_consonant(self):
+        self.assertEqual(translate("square"), "aresquay")
 
-    def test_invalid_if_exchange_code_starts_with_1(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("(223) 156-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "exchange code cannot start with one")
+    def test_word_beginning_with_th(self):
+        self.assertEqual(translate("therapy"), "erapythay")
 
-    def test_invalid_if_area_code_starts_with_0_on_valid_11_digit_number(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("1 (023) 456-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "area code cannot start with zero")
+    def test_word_beginning_with_thr(self):
+        self.assertEqual(translate("thrush"), "ushthray")
 
-    def test_invalid_if_area_code_starts_with_1_on_valid_11_digit_number(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("1 (123) 456-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "area code cannot start with one")
+    def test_word_beginning_with_sch(self):
+        self.assertEqual(translate("school"), "oolschay")
 
-    def test_invalid_if_exchange_code_starts_with_0_on_valid_11_digit_number(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("1 (223) 056-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "exchange code cannot start with zero")
+    def test_word_beginning_with_yt(self):
+        self.assertEqual(translate("yttria"), "yttriaay")
 
-    def test_invalid_if_exchange_code_starts_with_1_on_valid_11_digit_number(self):
-        with self.assertRaises(ValueError) as err:
-            PhoneNumber("1 (223) 156-7890")
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "exchange code cannot start with one")
+    def test_word_beginning_with_xr(self):
+        self.assertEqual(translate("xray"), "xrayay")
 
-    # Additional tests for this track
-    def test_area_code(self):
-        number = PhoneNumber("2234567890")
-        self.assertEqual(number.area_code, "223")
+    def test_y_is_treated_like_a_consonant_at_the_beginning_of_a_word(self):
+        self.assertEqual(translate("yellow"), "ellowyay")
 
-    def test_pretty_print(self):
-        number = PhoneNumber("2234567890")
-        self.assertEqual(number.pretty(), "(223)-456-7890")
+    def test_y_is_treated_like_a_vowel_at_the_end_of_a_consonant_cluster(self):
+        self.assertEqual(translate("rhythm"), "ythmrhay")
 
-    def test_pretty_print_with_full_us_phone_number(self):
-        number = PhoneNumber("12234567890")
-        self.assertEqual(number.pretty(), "(223)-456-7890")
+    def test_y_as_second_letter_in_two_letter_word(self):
+        self.assertEqual(translate("my"), "ymay")
+
+    def test_a_whole_phrase(self):
+        self.assertEqual(translate("quick fast run"), "ickquay astfay unray")
