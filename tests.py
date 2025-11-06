@@ -1,86 +1,180 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/go-counting/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/grade-school/canonical-data.json
 # File last updated on 2023-07-19
 
 import unittest
 
-from main import Board
-
-WHITE = "W"
-BLACK = "B"
-NONE = ""
+from main import (
+    School,
+)
 
 
-class GoCountingTest(unittest.TestCase):
-    def test_black_corner_territory_on_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        stone, territory = board.territory(x=0, y=1)
-        self.assertEqual(stone, BLACK)
-        self.assertSetEqual(territory, {(0, 0), (0, 1), (1, 0)})
+class GradeSchoolTest(unittest.TestCase):
+    def test_roster_is_empty_when_no_student_is_added(self):
+        school = School()
+        expected = []
 
-    def test_white_center_territory_on_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        stone, territory = board.territory(x=2, y=3)
-        self.assertEqual(stone, WHITE)
-        self.assertSetEqual(territory, {(2, 3)})
+        self.assertEqual(school.roster(), expected)
 
-    def test_open_corner_territory_on_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        stone, territory = board.territory(x=1, y=4)
-        self.assertEqual(stone, NONE)
-        self.assertSetEqual(territory, {(0, 3), (0, 4), (1, 4)})
+    def test_add_a_student(self):
+        school = School()
+        school.add_student(name="Aimee", grade=2)
+        expected = [True]
+        self.assertEqual(school.added(), expected)
 
-    def test_a_stone_and_not_a_territory_on_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        stone, territory = board.territory(x=1, y=1)
-        self.assertEqual(stone, NONE)
-        self.assertSetEqual(territory, set())
+    def test_student_is_added_to_the_roster(self):
+        school = School()
+        school.add_student(name="Aimee", grade=2)
+        expected = ["Aimee"]
 
-    def test_invalid_because_x_is_too_low_for_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        with self.assertRaises(ValueError) as err:
-            board.territory(x=-1, y=1)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Invalid coordinate")
+        self.assertEqual(school.roster(), expected)
 
-    def test_invalid_because_x_is_too_high_for_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        with self.assertRaises(ValueError) as err:
-            board.territory(x=5, y=1)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Invalid coordinate")
+    def test_adding_multiple_students_in_the_same_grade_in_the_roster(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="Paul", grade=2)
+        expected = [True, True, True]
+        self.assertEqual(school.added(), expected)
 
-    def test_invalid_because_y_is_too_low_for_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        with self.assertRaises(ValueError) as err:
-            board.territory(x=1, y=-1)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Invalid coordinate")
+    def test_multiple_students_in_the_same_grade_are_added_to_the_roster(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="Paul", grade=2)
+        expected = ["Blair", "James", "Paul"]
 
-    def test_invalid_because_y_is_too_high_for_5x5_board(self):
-        board = Board(["  B  ", " B B ", "B W B", " W W ", "  W  "])
-        with self.assertRaises(ValueError) as err:
-            board.territory(x=1, y=5)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Invalid coordinate")
+        self.assertEqual(school.roster(), expected)
 
-    def test_one_territory_is_the_whole_board(self):
-        board = Board([" "])
-        territories = board.territories()
-        self.assertSetEqual(territories[BLACK], set())
-        self.assertSetEqual(territories[WHITE], set())
-        self.assertSetEqual(territories[NONE], {(0, 0)})
+    def test_cannot_add_student_to_same_grade_in_the_roster_more_than_once(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="Paul", grade=2)
+        expected = [True, True, False, True]
+        self.assertEqual(school.added(), expected)
 
-    def test_two_territory_rectangular_board(self):
-        board = Board([" BW ", " BW "])
-        territories = board.territories()
-        self.assertSetEqual(territories[BLACK], {(0, 0), (0, 1)})
-        self.assertSetEqual(territories[WHITE], {(3, 0), (3, 1)})
-        self.assertSetEqual(territories[NONE], set())
+    def test_student_not_added_to_same_grade_in_the_roster_more_than_once(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="Paul", grade=2)
+        expected = ["Blair", "James", "Paul"]
 
-    def test_two_region_rectangular_board(self):
-        board = Board([" B "])
-        territories = board.territories()
-        self.assertSetEqual(territories[BLACK], {(0, 0), (2, 0)})
-        self.assertSetEqual(territories[WHITE], set())
-        self.assertSetEqual(territories[NONE], set())
+        self.assertEqual(school.roster(), expected)
+
+    def test_adding_students_in_multiple_grades(self):
+        school = School()
+        school.add_student(name="Chelsea", grade=3)
+        school.add_student(name="Logan", grade=7)
+        expected = [True, True]
+        self.assertEqual(school.added(), expected)
+
+    def test_students_in_multiple_grades_are_added_to_the_roster(self):
+        school = School()
+        school.add_student(name="Chelsea", grade=3)
+        school.add_student(name="Logan", grade=7)
+        expected = ["Chelsea", "Logan"]
+
+        self.assertEqual(school.roster(), expected)
+
+    def test_cannot_add_same_student_to_multiple_grades_in_the_roster(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=3)
+        school.add_student(name="Paul", grade=3)
+        expected = [True, True, False, True]
+        self.assertEqual(school.added(), expected)
+
+    def test_student_not_added_to_multiple_grades_in_the_roster(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=3)
+        school.add_student(name="Paul", grade=3)
+        expected = ["Blair", "James", "Paul"]
+
+        self.assertEqual(school.roster(), expected)
+
+    def test_students_are_sorted_by_grades_in_the_roster(self):
+        school = School()
+        school.add_student(name="Jim", grade=3)
+        school.add_student(name="Peter", grade=2)
+        school.add_student(name="Anna", grade=1)
+        expected = ["Anna", "Peter", "Jim"]
+
+        self.assertEqual(school.roster(), expected)
+
+    def test_students_are_sorted_by_name_in_the_roster(self):
+        school = School()
+        school.add_student(name="Peter", grade=2)
+        school.add_student(name="Zoe", grade=2)
+        school.add_student(name="Alex", grade=2)
+        expected = ["Alex", "Peter", "Zoe"]
+
+        self.assertEqual(school.roster(), expected)
+
+    def test_students_are_sorted_by_grades_and_then_by_name_in_the_roster(self):
+        school = School()
+        school.add_student(name="Peter", grade=2)
+        school.add_student(name="Anna", grade=1)
+        school.add_student(name="Barb", grade=1)
+        school.add_student(name="Zoe", grade=2)
+        school.add_student(name="Alex", grade=2)
+        school.add_student(name="Jim", grade=3)
+        school.add_student(name="Charlie", grade=1)
+        expected = ["Anna", "Barb", "Charlie", "Alex", "Peter", "Zoe", "Jim"]
+
+        self.assertEqual(school.roster(), expected)
+
+    def test_grade_is_empty_if_no_students_in_the_roster(self):
+        school = School()
+        expected = []
+        self.assertEqual(school.grade(1), expected)
+
+    def test_grade_is_empty_if_no_students_in_that_grade(self):
+        school = School()
+        school.add_student(name="Peter", grade=2)
+        school.add_student(name="Zoe", grade=2)
+        school.add_student(name="Alex", grade=2)
+        school.add_student(name="Jim", grade=3)
+        expected = []
+        self.assertEqual(school.grade(1), expected)
+
+    def test_student_not_added_to_same_grade_more_than_once(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="Paul", grade=2)
+        expected = ["Blair", "James", "Paul"]
+        self.assertEqual(school.grade(2), expected)
+
+    def test_student_not_added_to_multiple_grades(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=3)
+        school.add_student(name="Paul", grade=3)
+        expected = ["Blair", "James"]
+        self.assertEqual(school.grade(2), expected)
+
+    def test_student_not_added_to_other_grade_for_multiple_grades(self):
+        school = School()
+        school.add_student(name="Blair", grade=2)
+        school.add_student(name="James", grade=2)
+        school.add_student(name="James", grade=3)
+        school.add_student(name="Paul", grade=3)
+        expected = ["Paul"]
+        self.assertEqual(school.grade(3), expected)
+
+    def test_students_are_sorted_by_name_in_a_grade(self):
+        school = School()
+        school.add_student(name="Franklin", grade=5)
+        school.add_student(name="Bradley", grade=5)
+        school.add_student(name="Jeff", grade=1)
+        expected = ["Bradley", "Franklin"]
+        self.assertEqual(school.grade(5), expected)
