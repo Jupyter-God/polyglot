@@ -1,121 +1,184 @@
+# These tests are auto-generated with test data from:
+# https://github.com/exercism/problem-specifications/tree/main/exercises/food-chain/canonical-data.json
+# File last updated on 2023-07-19
+
 import unittest
 
-from main import Graph, Node, Edge, NODE, EDGE, ATTR
+from main import (
+    recite,
+)
 
 
-class DotDslTest(unittest.TestCase):
-    def test_empty_graph(self):
-        g = Graph()
+class FoodChainTest(unittest.TestCase):
+    def test_fly(self):
+        self.assertEqual(
+            recite(1, 1),
+            [
+                "I know an old lady who swallowed a fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-        self.assertEqual(g.nodes, [])
-        self.assertEqual(g.edges, [])
-        self.assertEqual(g.attrs, {})
+    def test_spider(self):
+        self.assertEqual(
+            recite(2, 2),
+            [
+                "I know an old lady who swallowed a spider.",
+                "It wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-    def test_graph_with_one_node(self):
-        g = Graph([
-            (NODE, "a", {})
-        ])
+    def test_bird(self):
+        self.assertEqual(
+            recite(3, 3),
+            [
+                "I know an old lady who swallowed a bird.",
+                "How absurd to swallow a bird!",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-        self.assertEqual(g.nodes, [Node("a", {})])
-        self.assertEqual(g.edges, [])
-        self.assertEqual(g.attrs, {})
+    def test_cat(self):
+        self.assertEqual(
+            recite(4, 4),
+            [
+                "I know an old lady who swallowed a cat.",
+                "Imagine that, to swallow a cat!",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-    def test_graph_with_one_node_with_keywords(self):
-        g = Graph([
-            (NODE, "a", {"color": "green"})
-        ])
+    def test_dog(self):
+        self.assertEqual(
+            recite(5, 5),
+            [
+                "I know an old lady who swallowed a dog.",
+                "What a hog, to swallow a dog!",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-        self.assertEqual(g.nodes, [Node("a", {"color": "green"})])
-        self.assertEqual(g.edges, [])
-        self.assertEqual(g.attrs, {})
+    def test_goat(self):
+        self.assertEqual(
+            recite(6, 6),
+            [
+                "I know an old lady who swallowed a goat.",
+                "Just opened her throat and swallowed a goat!",
+                "She swallowed the goat to catch the dog.",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-    def test_graph_with_one_edge(self):
-        g = Graph([
-            (EDGE, "a", "b", {})
-        ])
+    def test_cow(self):
+        self.assertEqual(
+            recite(7, 7),
+            [
+                "I know an old lady who swallowed a cow.",
+                "I don't know how she swallowed a cow!",
+                "She swallowed the cow to catch the goat.",
+                "She swallowed the goat to catch the dog.",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-        self.assertEqual(g.nodes, [])
-        self.assertEqual(g.edges, [Edge("a", "b", {})])
-        self.assertEqual(g.attrs, {})
+    def test_horse(self):
+        self.assertEqual(
+            recite(8, 8),
+            ["I know an old lady who swallowed a horse.", "She's dead, of course!"],
+        )
 
-    def test_graph_with_one_attribute(self):
-        g = Graph([
-            (ATTR, "foo", "1")
-        ])
+    def test_multiple_verses(self):
+        self.assertEqual(
+            recite(1, 3),
+            [
+                "I know an old lady who swallowed a fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a spider.",
+                "It wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a bird.",
+                "How absurd to swallow a bird!",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+            ],
+        )
 
-        self.assertEqual(g.nodes, [])
-        self.assertEqual(g.edges, [])
-        self.assertEqual(g.attrs, {"foo": "1"})
-
-    def test_graph_with_attributes(self):
-        g = Graph([
-            (ATTR, "foo", "1"),
-            (ATTR, "title", "Testing Attrs"),
-            (NODE, "a", {"color": "green"}),
-            (NODE, "c", {}),
-            (NODE, "b", {"label": "Beta!"}),
-            (EDGE, "b", "c", {}),
-            (EDGE, "a", "b", {"color": "blue"}),
-            (ATTR, "bar", "true")
-        ])
-
-        self.assertEqual(g.nodes, [Node("a", {"color": "green"}),
-                                   Node("c", {}),
-                                   Node("b", {"label": "Beta!"})])
-        self.assertEqual(g.edges, [Edge("b", "c", {}),
-                                   Edge("a", "b", {"color": "blue"})])
-        self.assertEqual(g.attrs, {
-            "foo": "1",
-            "title": "Testing Attrs",
-            "bar": "true"
-        })
-
-    def test_malformed_graph(self):
-        with self.assertRaises(TypeError) as err:
-            Graph(1)
-        self.assertEqual(type(err.exception), TypeError)
-        self.assertEqual(err.exception.args[0], "Graph data malformed")
-
-        with self.assertRaises(TypeError) as err:
-            Graph("problematic")
-        self.assertEqual(type(err.exception), TypeError)
-        self.assertEqual(err.exception.args[0], "Graph data malformed")
-
-    def test_malformed_graph_item(self):
-        with self.assertRaises(TypeError) as err:
-            Graph([()])
-        self.assertEqual(type(err.exception), TypeError)
-        self.assertEqual(err.exception.args[0], "Graph item incomplete")
-
-
-        with self.assertRaises(TypeError) as err:
-                Graph([(ATTR, )])
-        self.assertEqual(type(err.exception), TypeError)
-        self.assertEqual(err.exception.args[0], "Graph item incomplete")
-
-
-    def test_malformed_attr(self):
-        with self.assertRaises(ValueError) as err:
-            Graph([(ATTR, 1, 2, 3)])
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Attribute is malformed")
-
-
-    def test_malformed_node(self):
-        with self.assertRaises(ValueError) as err:
-            Graph([(NODE, 1, 2, 3)])
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Node is malformed")
-
-
-    def test_malformed_EDGE(self):
-        with self.assertRaises(ValueError) as err:
-            Graph([(EDGE, 1, 2)])
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Edge is malformed")
-
-    def test_unknown_item(self):
-        with self.assertRaises(ValueError) as err:
-            Graph([(99, 1, 2)])
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "Unknown item")
+    def test_full_song(self):
+        self.assertEqual(
+            recite(1, 8),
+            [
+                "I know an old lady who swallowed a fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a spider.",
+                "It wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a bird.",
+                "How absurd to swallow a bird!",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a cat.",
+                "Imagine that, to swallow a cat!",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a dog.",
+                "What a hog, to swallow a dog!",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a goat.",
+                "Just opened her throat and swallowed a goat!",
+                "She swallowed the goat to catch the dog.",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a cow.",
+                "I don't know how she swallowed a cow!",
+                "She swallowed the cow to catch the goat.",
+                "She swallowed the goat to catch the dog.",
+                "She swallowed the dog to catch the cat.",
+                "She swallowed the cat to catch the bird.",
+                "She swallowed the bird to catch the spider that wriggled and jiggled and tickled inside her.",
+                "She swallowed the spider to catch the fly.",
+                "I don't know why she swallowed the fly. Perhaps she'll die.",
+                "",
+                "I know an old lady who swallowed a horse.",
+                "She's dead, of course!",
+            ],
+        )

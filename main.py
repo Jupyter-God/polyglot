@@ -1,2 +1,6 @@
-def recite(start_verse: int, end_verse: int) -> list[str]:
+class StackUnderflowError(Exception):
+    pass
+
+
+def evaluate(input_data: list[str]) -> list[int]:
     pass
