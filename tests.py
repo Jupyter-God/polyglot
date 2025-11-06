@@ -1,102 +1,122 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/list-ops/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/phone-number/canonical-data.json
 # File last updated on 2023-07-19
 
 import unittest
 
 from main import (
-    append,
-    concat,
-    foldl,
-    foldr,
-    length,
-    reverse,
-    filter as list_ops_filter,
-    map as list_ops_map,
+    PhoneNumber,
 )
 
 
-class ListOpsTest(unittest.TestCase):
-    def test_append_empty_lists(self):
-        self.assertEqual(append([], []), [])
+class PhoneNumberTest(unittest.TestCase):
+    def test_cleans_the_number(self):
+        number = PhoneNumber("(223) 456-7890").number
+        self.assertEqual(number, "2234567890")
 
-    def test_append_list_to_empty_list(self):
-        self.assertEqual(append([], [1, 2, 3, 4]), [1, 2, 3, 4])
+    def test_cleans_numbers_with_dots(self):
+        number = PhoneNumber("223.456.7890").number
+        self.assertEqual(number, "2234567890")
 
-    def test_append_empty_list_to_list(self):
-        self.assertEqual(append([1, 2, 3, 4], []), [1, 2, 3, 4])
+    def test_cleans_numbers_with_multiple_spaces(self):
+        number = PhoneNumber("223 456   7890   ").number
+        self.assertEqual(number, "2234567890")
 
-    def test_append_non_empty_lists(self):
-        self.assertEqual(append([1, 2], [2, 3, 4, 5]), [1, 2, 2, 3, 4, 5])
+    def test_invalid_when_9_digits(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("123456789")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "must not be fewer than 10 digits")
 
-    def test_concat_empty_list(self):
-        self.assertEqual(concat([]), [])
+    def test_invalid_when_11_digits_does_not_start_with_a_1(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("22234567890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "11 digits must start with 1")
 
-    def test_concat_list_of_lists(self):
-        self.assertEqual(concat([[1, 2], [3], [], [4, 5, 6]]), [1, 2, 3, 4, 5, 6])
+    def test_valid_when_11_digits_and_starting_with_1(self):
+        number = PhoneNumber("12234567890").number
+        self.assertEqual(number, "2234567890")
 
-    def test_concat_list_of_nested_lists(self):
-        self.assertEqual(
-            concat([[[1], [2]], [[3]], [[]], [[4, 5, 6]]]),
-            [[1], [2], [3], [], [4, 5, 6]],
-        )
+    def test_valid_when_11_digits_and_starting_with_1_even_with_punctuation(self):
+        number = PhoneNumber("+1 (223) 456-7890").number
+        self.assertEqual(number, "2234567890")
 
-    def test_filter_empty_list(self):
-        self.assertEqual(list_ops_filter(lambda x: x % 2 == 1, []), [])
+    def test_invalid_when_more_than_11_digits(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("321234567890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "must not be greater than 11 digits")
 
-    def test_filter_non_empty_list(self):
-        self.assertEqual(list_ops_filter(lambda x: x % 2 == 1, [1, 2, 3, 5]), [1, 3, 5])
+    def test_invalid_with_letters(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("523-abc-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "letters not permitted")
 
-    def test_length_empty_list(self):
-        self.assertEqual(length([]), 0)
+    def test_invalid_with_punctuations(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("523-@:!-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "punctuations not permitted")
 
-    def test_length_non_empty_list(self):
-        self.assertEqual(length([1, 2, 3, 4]), 4)
+    def test_invalid_if_area_code_starts_with_0(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("(023) 456-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "area code cannot start with zero")
 
-    def test_map_empty_list(self):
-        self.assertEqual(list_ops_map(lambda x: x + 1, []), [])
+    def test_invalid_if_area_code_starts_with_1(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("(123) 456-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "area code cannot start with one")
 
-    def test_map_non_empty_list(self):
-        self.assertEqual(list_ops_map(lambda x: x + 1, [1, 3, 5, 7]), [2, 4, 6, 8])
+    def test_invalid_if_exchange_code_starts_with_0(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("(223) 056-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "exchange code cannot start with zero")
 
-    def test_foldl_empty_list(self):
-        self.assertEqual(foldl(lambda acc, el: el * acc, [], 2), 2)
+    def test_invalid_if_exchange_code_starts_with_1(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("(223) 156-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "exchange code cannot start with one")
 
-    def test_foldl_direction_independent_function_applied_to_non_empty_list(self):
-        self.assertEqual(foldl(lambda acc, el: el + acc, [1, 2, 3, 4], 5), 15)
+    def test_invalid_if_area_code_starts_with_0_on_valid_11_digit_number(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("1 (023) 456-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "area code cannot start with zero")
 
-    def test_foldl_direction_dependent_function_applied_to_non_empty_list(self):
-        self.assertEqual(foldl(lambda acc, el: el / acc, [1, 2, 3, 4], 24), 64)
+    def test_invalid_if_area_code_starts_with_1_on_valid_11_digit_number(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("1 (123) 456-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "area code cannot start with one")
 
-    def test_foldr_empty_list(self):
-        self.assertEqual(foldr(lambda acc, el: el * acc, [], 2), 2)
+    def test_invalid_if_exchange_code_starts_with_0_on_valid_11_digit_number(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("1 (223) 056-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "exchange code cannot start with zero")
 
-    def test_foldr_direction_independent_function_applied_to_non_empty_list(self):
-        self.assertEqual(foldr(lambda acc, el: el + acc, [1, 2, 3, 4], 5), 15)
-
-    def test_foldr_direction_dependent_function_applied_to_non_empty_list(self):
-        self.assertEqual(foldr(lambda acc, el: el / acc, [1, 2, 3, 4], 24), 9)
-
-    def test_reverse_empty_list(self):
-        self.assertEqual(reverse([]), [])
-
-    def test_reverse_non_empty_list(self):
-        self.assertEqual(reverse([1, 3, 5, 7]), [7, 5, 3, 1])
-
-    def test_reverse_list_of_lists_is_not_flattened(self):
-        self.assertEqual(
-            reverse([[1, 2], [3], [], [4, 5, 6]]), [[4, 5, 6], [], [3], [1, 2]]
-        )
+    def test_invalid_if_exchange_code_starts_with_1_on_valid_11_digit_number(self):
+        with self.assertRaises(ValueError) as err:
+            PhoneNumber("1 (223) 156-7890")
+        self.assertEqual(type(err.exception), ValueError)
+        self.assertEqual(err.exception.args[0], "exchange code cannot start with one")
 
     # Additional tests for this track
+    def test_area_code(self):
+        number = PhoneNumber("2234567890")
+        self.assertEqual(number.area_code, "223")
 
-    def test_foldr_foldr_add_string(self):
-        self.assertEqual(
-            foldr(
-                lambda acc, el: el + acc, ["e", "x", "e", "r", "c", "i", "s", "m"], "!"
-            ),
-            "exercism!",
-        )
+    def test_pretty_print(self):
+        number = PhoneNumber("2234567890")
+        self.assertEqual(number.pretty(), "(223)-456-7890")
 
-    def test_reverse_reverse_mixed_types(self):
-        self.assertEqual(reverse(["xyz", 4.0, "cat", 1]), [1, "cat", 4.0, "xyz"])
+    def test_pretty_print_with_full_us_phone_number(self):
+        number = PhoneNumber("12234567890")
+        self.assertEqual(number.pretty(), "(223)-456-7890")
