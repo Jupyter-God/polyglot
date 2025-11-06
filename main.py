@@ -1,9 +1,7 @@
-class BowlingGame:
-    def __init__(self):
+
+class ConnectGame:
+    def __init__(self, board: str):
         pass
 
-    def roll(self, pins):
-        pass
-
-    def score(self):
+    def get_winner(self) -> str:
         pass
