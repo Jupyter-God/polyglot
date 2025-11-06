@@ -1,2 +1,9 @@
-def recite(start: int, take: int = 1) -> list[str]:
-    pass
+class BowlingGame:
+    def __init__(self):
+        pass
+
+    def roll(self, pins):
+        pass
+
+    def score(self):
+        pass

@@ -1,99 +1,134 @@
 # These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/book-store/canonical-data.json
+# https://github.com/exercism/problem-specifications/tree/main/exercises/bottle-song/canonical-data.json
 # File last updated on 2023-07-20
 
 import unittest
 
 from main import (
-    total,
+    recite,
 )
 
 
-class BookStoreTest(unittest.TestCase):
-    def test_only_a_single_book(self):
-        basket = [1]
-        self.assertEqual(total(basket), 800)
+class BottleSongTest(unittest.TestCase):
+    def test_first_generic_verse(self):
+        expected = [
+            "Ten green bottles hanging on the wall,",
+            "Ten green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be nine green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=10), expected)
 
-    def test_two_of_the_same_book(self):
-        basket = [2, 2]
-        self.assertEqual(total(basket), 1600)
+    def test_last_generic_verse(self):
+        expected = [
+            "Three green bottles hanging on the wall,",
+            "Three green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be two green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=3), expected)
 
-    def test_empty_basket(self):
-        basket = []
-        self.assertEqual(total(basket), 0)
+    def test_verse_with_2_bottles(self):
+        expected = [
+            "Two green bottles hanging on the wall,",
+            "Two green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be one green bottle hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=2), expected)
 
-    def test_two_different_books(self):
-        basket = [1, 2]
-        self.assertEqual(total(basket), 1520)
+    def test_verse_with_1_bottle(self):
+        expected = [
+            "One green bottle hanging on the wall,",
+            "One green bottle hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be no green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=1), expected)
 
-    def test_three_different_books(self):
-        basket = [1, 2, 3]
-        self.assertEqual(total(basket), 2160)
+    def test_first_two_verses(self):
+        expected = [
+            "Ten green bottles hanging on the wall,",
+            "Ten green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be nine green bottles hanging on the wall.",
+            "",
+            "Nine green bottles hanging on the wall,",
+            "Nine green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be eight green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=10, take=2), expected)
 
-    def test_four_different_books(self):
-        basket = [1, 2, 3, 4]
-        self.assertEqual(total(basket), 2560)
+    def test_last_three_verses(self):
+        expected = [
+            "Three green bottles hanging on the wall,",
+            "Three green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be two green bottles hanging on the wall.",
+            "",
+            "Two green bottles hanging on the wall,",
+            "Two green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be one green bottle hanging on the wall.",
+            "",
+            "One green bottle hanging on the wall,",
+            "One green bottle hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be no green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=3, take=3), expected)
 
-    def test_five_different_books(self):
-        basket = [1, 2, 3, 4, 5]
-        self.assertEqual(total(basket), 3000)
-
-    def test_two_groups_of_four_is_cheaper_than_group_of_five_plus_group_of_three(self):
-        basket = [1, 1, 2, 2, 3, 3, 4, 5]
-        self.assertEqual(total(basket), 5120)
-
-    def test_two_groups_of_four_is_cheaper_than_groups_of_five_and_three(self):
-        basket = [1, 1, 2, 3, 4, 4, 5, 5]
-        self.assertEqual(total(basket), 5120)
-
-    def test_group_of_four_plus_group_of_two_is_cheaper_than_two_groups_of_three(self):
-        basket = [1, 1, 2, 2, 3, 4]
-        self.assertEqual(total(basket), 4080)
-
-    def test_two_each_of_first_four_books_and_one_copy_each_of_rest(self):
-        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5]
-        self.assertEqual(total(basket), 5560)
-
-    def test_two_copies_of_each_book(self):
-        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
-        self.assertEqual(total(basket), 6000)
-
-    def test_three_copies_of_first_book_and_two_each_of_remaining(self):
-        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 1]
-        self.assertEqual(total(basket), 6800)
-
-    def test_three_each_of_first_two_books_and_two_each_of_remaining_books(self):
-        basket = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 1, 2]
-        self.assertEqual(total(basket), 7520)
-
-    def test_four_groups_of_four_are_cheaper_than_two_groups_each_of_five_and_three(
-        self,
-    ):
-        basket = [1, 1, 2, 2, 3, 3, 4, 5, 1, 1, 2, 2, 3, 3, 4, 5]
-        self.assertEqual(total(basket), 10240)
-
-    def test_check_that_groups_of_four_are_created_properly_even_when_there_are_more_groups_of_three_than_groups_of_five(
-        self,
-    ):
-        basket = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 5, 5]
-        self.assertEqual(total(basket), 14560)
-
-    def test_one_group_of_one_and_four_is_cheaper_than_one_group_of_two_and_three(self):
-        basket = [1, 1, 2, 3, 4]
-        self.assertEqual(total(basket), 3360)
-
-    def test_one_group_of_one_and_two_plus_three_groups_of_four_is_cheaper_than_one_group_of_each_size(
-        self,
-    ):
-        basket = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]
-        self.assertEqual(total(basket), 10000)
-
-    # Additional tests for this track
-
-    def test_two_groups_of_four_and_a_group_of_five(self):
-        basket = [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5]
-        self.assertEqual(total(basket), 8120)
-
-    def test_shuffled_book_order(self):
-        basket = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2, 3]
-        self.assertEqual(total(basket), 8120)
+    def test_all_verses(self):
+        expected = [
+            "Ten green bottles hanging on the wall,",
+            "Ten green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be nine green bottles hanging on the wall.",
+            "",
+            "Nine green bottles hanging on the wall,",
+            "Nine green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be eight green bottles hanging on the wall.",
+            "",
+            "Eight green bottles hanging on the wall,",
+            "Eight green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be seven green bottles hanging on the wall.",
+            "",
+            "Seven green bottles hanging on the wall,",
+            "Seven green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be six green bottles hanging on the wall.",
+            "",
+            "Six green bottles hanging on the wall,",
+            "Six green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be five green bottles hanging on the wall.",
+            "",
+            "Five green bottles hanging on the wall,",
+            "Five green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be four green bottles hanging on the wall.",
+            "",
+            "Four green bottles hanging on the wall,",
+            "Four green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be three green bottles hanging on the wall.",
+            "",
+            "Three green bottles hanging on the wall,",
+            "Three green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be two green bottles hanging on the wall.",
+            "",
+            "Two green bottles hanging on the wall,",
+            "Two green bottles hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be one green bottle hanging on the wall.",
+            "",
+            "One green bottle hanging on the wall,",
+            "One green bottle hanging on the wall,",
+            "And if one green bottle should accidentally fall,",
+            "There'll be no green bottles hanging on the wall.",
+        ]
+        self.assertEqual(recite(start=10, take=10), expected)
