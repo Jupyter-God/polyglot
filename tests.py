@@ -1,157 +1,114 @@
-# These tests are auto-generated with test data from:
-# https://github.com/exercism/problem-specifications/tree/main/exercises/sgf-parsing/canonical-data.json
-# File last updated on 2023-07-19
-
 import unittest
 
-from main import (
-    parse,
-    SgfTree,
-)
+from main import LinkedList, EmptyListException
 
 
-class SgfParsingTest(unittest.TestCase):
-    def test_empty_input(self):
-        input_string = ""
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "tree missing")
+# No canonical data available for this exercise
 
-    def test_tree_with_no_nodes(self):
-        input_string = "()"
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "tree with no nodes")
+class SimpleLinkedListTest(unittest.TestCase):
+    def test_empty_list_has_len_zero(self):
+        sut = LinkedList()
+        self.assertEqual(len(sut), 0)
 
-    def test_node_without_tree(self):
-        input_string = ";"
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "tree missing")
+    def test_singleton_list_has_len_one(self):
+        sut = LinkedList([1])
+        self.assertEqual(len(sut), 1)
 
-    def test_node_without_properties(self):
-        input_string = "(;)"
-        expected = SgfTree()
-        self.assertEqual(parse(input_string), expected)
+    def test_non_empty_list_has_correct_len(self):
+        sut = LinkedList([1, 2, 3])
+        self.assertEqual(len(sut), 3)
 
-    def test_single_node_tree(self):
-        input_string = "(;A[B])"
-        expected = SgfTree(properties={"A": ["B"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_error_on_empty_list_head(self):
+        sut = LinkedList()
+        with self.assertRaises(EmptyListException) as err:
+            sut.head()
+        self.assertEqual(type(err.exception), EmptyListException)
+        self.assertEqual(err.exception.args[0], "The list is empty.")
 
-    def test_multiple_properties(self):
-        input_string = "(;A[b]C[d])"
-        expected = SgfTree(properties={"A": ["b"], "C": ["d"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_singleton_list_has_head(self):
+        sut = LinkedList([1])
+        self.assertEqual(sut.head().value(), 1)
 
-    def test_properties_without_delimiter(self):
-        input_string = "(;A)"
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "properties without delimiter")
+    def test_non_empty_list_has_correct_head(self):
+        sut = LinkedList([1, 2])
+        self.assertEqual(sut.head().value(), 2)
 
-    def test_all_lowercase_property(self):
-        input_string = "(;a[b])"
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "property must be in uppercase")
+    def test_can_push_to_non_empty_list(self):
+        sut = LinkedList([1, 2, 3])
+        sut.push(4)
+        self.assertEqual(len(sut), 4)
 
-    def test_upper_and_lowercase_property(self):
-        input_string = "(;Aa[b])"
-        with self.assertRaises(ValueError) as err:
-            parse(input_string)
-        self.assertEqual(type(err.exception), ValueError)
-        self.assertEqual(err.exception.args[0], "property must be in uppercase")
+    def test_pushing_to_empty_list_changes_head(self):
+        sut = LinkedList()
+        sut.push(5)
+        self.assertEqual(len(sut), 1)
+        self.assertEqual(sut.head().value(), 5)
 
-    def test_two_nodes(self):
-        input_string = "(;A[B];B[C])"
-        expected = SgfTree(properties={"A": ["B"]}, children=[SgfTree({"B": ["C"]})])
-        self.assertEqual(parse(input_string), expected)
+    def test_can_pop_from_non_empty_list(self):
+        sut = LinkedList([3, 4, 5])
+        self.assertEqual(sut.pop(), 5)
+        self.assertEqual(len(sut), 2)
+        self.assertEqual(sut.head().value(), 4)
 
-    def test_two_child_trees(self):
-        input_string = "(;A[B](;B[C])(;C[D]))"
-        expected = SgfTree(
-            properties={"A": ["B"]},
-            children=[SgfTree({"B": ["C"]}), SgfTree({"C": ["D"]})],
-        )
-        self.assertEqual(parse(input_string), expected)
+    def test_pop_from_singleton_list_removes_head(self):
+        sut = LinkedList([1])
+        self.assertEqual(sut.pop(), 1)
+        with self.assertRaises(EmptyListException) as err:
+            sut.head()
+        self.assertEqual(type(err.exception), EmptyListException)
+        self.assertEqual(err.exception.args[0], "The list is empty.")
 
-    def test_multiple_property_values(self):
-        input_string = "(;A[b][c][d])"
-        expected = SgfTree(properties={"A": ["b", "c", "d"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_error_on_empty_list_pop(self):
+        sut = LinkedList()
+        with self.assertRaises(EmptyListException) as err:
+            sut.pop()
+        self.assertEqual(type(err.exception), EmptyListException)
+        self.assertEqual(err.exception.args[0], "The list is empty.")
 
-    def test_within_property_values_whitespace_characters_such_as_tab_are_converted_to_spaces(
-        self,
-    ):
-        input_string = "(;A[hello\t\tworld])"
-        expected = SgfTree(properties={"A": ["hello  world"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_push_and_pop(self):
+        sut = LinkedList([1, 2])
+        sut.push(3)
+        self.assertEqual(len(sut), 3)
+        self.assertEqual(sut.pop(), 3)
+        self.assertEqual(sut.pop(), 2)
+        self.assertEqual(sut.pop(), 1)
+        self.assertEqual(len(sut), 0)
+        sut.push(4)
+        self.assertEqual(len(sut), 1)
+        self.assertEqual(sut.head().value(), 4)
 
-    def test_within_property_values_newlines_remain_as_newlines(self):
-        input_string = "(;A[hello\n\nworld])"
-        expected = SgfTree(properties={"A": ["hello\n\nworld"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_singleton_list_head_has_no_next(self):
+        sut = LinkedList([1])
+        self.assertIsNone(sut.head().next())
 
-    def test_escaped_closing_bracket_within_property_value_becomes_just_a_closing_bracket(
-        self,
-    ):
-        input_string = "(;A[\\]])"
-        expected = SgfTree(properties={"A": ["]"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_non_empty_list_traverse(self):
+        sut = LinkedList(range(10))
+        current = sut.head()
+        for i in range(10):
+            self.assertEqual(current.value(), 9 - i)
+            current = current.next()
+        self.assertIsNone(current)
 
-    def test_escaped_backslash_in_property_value_becomes_just_a_backslash(self):
-        input_string = "(;A[\\\\])"
-        expected = SgfTree(properties={"A": ["\\"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_empty_linked_list_to_list_is_empty(self):
+        sut = LinkedList()
+        self.assertEqual(list(sut), [])
 
-    def test_opening_bracket_within_property_value_doesn_t_need_to_be_escaped(self):
-        input_string = "(;A[x[y\\]z][foo]B[bar];C[baz])"
-        expected = SgfTree(
-            properties={"A": ["x[y]z", "foo"], "B": ["bar"]},
-            children=[SgfTree({"C": ["baz"]})],
-        )
-        self.assertEqual(parse(input_string), expected)
+    def test_singleton_linked_list_to_list_list_with_singular_element(self):
+        sut = LinkedList([1])
+        self.assertEqual(list(sut), [1])
 
-    def test_semicolon_in_property_value_doesn_t_need_to_be_escaped(self):
-        input_string = "(;A[a;b][foo]B[bar];C[baz])"
-        expected = SgfTree(
-            properties={"A": ["a;b", "foo"], "B": ["bar"]},
-            children=[SgfTree({"C": ["baz"]})],
-        )
-        self.assertEqual(parse(input_string), expected)
+    def test_non_empty_linked_list_to_list_is_list_with_all_elements(self):
+        sut = LinkedList([1, 2, 3])
+        self.assertEqual(list(sut), [3, 2, 1])
 
-    def test_parentheses_in_property_value_don_t_need_to_be_escaped(self):
-        input_string = "(;A[x(y)z][foo]B[bar];C[baz])"
-        expected = SgfTree(
-            properties={"A": ["x(y)z", "foo"], "B": ["bar"]},
-            children=[SgfTree({"C": ["baz"]})],
-        )
-        self.assertEqual(parse(input_string), expected)
+    def test_reversed_empty_list_is_empty_list(self):
+        sut = LinkedList([])
+        self.assertEqual(list(sut.reversed()), [])
 
-    def test_escaped_tab_in_property_value_is_converted_to_space(self):
-        input_string = "(;A[hello\\\tworld])"
-        expected = SgfTree(properties={"A": ["hello world"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_reversed_singleton_list_is_same_list(self):
+        sut = LinkedList([1])
+        self.assertEqual(list(sut.reversed()), [1])
 
-    def test_escaped_newline_in_property_value_is_converted_to_nothing_at_all(self):
-        input_string = "(;A[hello\\\nworld])"
-        expected = SgfTree(properties={"A": ["helloworld"]})
-        self.assertEqual(parse(input_string), expected)
-
-    def test_escaped_t_and_n_in_property_value_are_just_letters_not_whitespace(self):
-        input_string = "(;A[\\t = t and \\n = n])"
-        expected = SgfTree(properties={"A": ["t = t and n = n"]})
-        self.assertEqual(parse(input_string), expected)
-
-    def test_mixing_various_kinds_of_whitespace_and_escaped_characters_in_property_value(
-        self,
-    ):
-        input_string = "(;A[\\]b\nc\\\nd\t\te\\\\ \\\n\\]])"
-        expected = SgfTree(properties={"A": ["]b\ncd  e\\ ]"]})
-        self.assertEqual(parse(input_string), expected)
+    def test_reverse_non_empty_list(self):
+        sut = LinkedList([1, 2, 3])
+        self.assertEqual(list(sut.reversed()), [1, 2, 3])
