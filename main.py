@@ -1,9 +1,10 @@
-class RestAPI:
-    def __init__(self, database: dict | None = None):
+class Robot:
+    def __init__(self):
         pass
 
-    def get(self, url: str, payload: str | None = None) -> str:
+    @property
+    def name(self) -> str:
         pass
 
-    def post(self, url: str, payload: str | None = None) -> str:
+    def reset(self) -> None:
         pass
